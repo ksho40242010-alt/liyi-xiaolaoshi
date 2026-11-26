@@ -1,0 +1,111 @@
+/* 趣味层：音效 / 动效 / 打字机 / 撒花
+   两个开关，默认都开；对声光敏感的孩子可以一键关掉（本地记住）。
+   所有音效用 WebAudio 合成，不加载任何音频文件，离线也能响。 */
+
+window.Joy = (function () {
+  const KEY = 'liyi.joy.v1';
+  const sysReduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let cfg = { sound: true, motion: !sysReduce };
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) cfg = Object.assign(cfg, JSON.parse(raw) || {});
+  } catch (e) {}
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
+  }
+
+  let ac = null;
+  function audio() {
+    if (!cfg.sound) return null;
+    if (!ac) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      try { ac = new Ctx(); } catch (e) { return null; }
+    }
+    if (ac.state === 'suspended') { try { ac.resume(); } catch (e) {} }
+    return ac;
+  }
+
+  function tone(freq, dur, type, gain, delay) {
+    const a = audio();
+    if (!a) return;
+    const t0 = a.currentTime + (delay || 0);
+    const osc = a.createOscillator();
+    const g = a.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(gain == null ? 0.12 : gain, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g);
+    g.connect(a.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.02);
+  }
+
+  const sfx = {
+    tap() { tone(700, 0.07, 'sine', 0.08); },
+    open() { tone(520, 0.09, 'sine', 0.1); tone(780, 0.11, 'sine', 0.08, 0.07); },
+    send() { tone(480, 0.06, 'triangle', 0.08); },
+    good() { tone(523, 0.1, 'sine', 0.1); tone(659, 0.1, 'sine', 0.09, 0.09); tone(784, 0.14, 'sine', 0.09, 0.18); },
+    star() { [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.16, 'sine', 0.09, i * 0.09)); },
+    oops() { tone(320, 0.12, 'sine', 0.07); tone(250, 0.14, 'sine', 0.06, 0.1); },
+    pop() { tone(880, 0.06, 'square', 0.05); }
+  };
+
+  /* ---------- 打字机：一个字一个字出现，抓住视线 ---------- */
+  function typewriter(el, text, done) {
+    if (!el) { if (done) done(); return; }
+    if (!cfg.motion) {
+      el.textContent = text;
+      if (done) done();
+      return;
+    }
+    el.textContent = '';
+    const chars = Array.from(text);
+    let i = 0;
+    const speed = Math.max(16, Math.min(40, 900 / Math.max(chars.length, 1)));
+    (function step() {
+      if (i >= chars.length) { if (done) done(); return; }
+      el.textContent += chars[i++];
+      setTimeout(step, speed);
+    })();
+  }
+
+  /* ---------- 呼吸提示：指出「现在该点哪里」 ---------- */
+  function pulse(el, cls) {
+    if (!el || !cfg.motion) return;
+    const c = cls || 'is-hint';
+    el.classList.add(c);
+    setTimeout(() => el.classList.remove(c), 2400);
+  }
+
+  /* ---------- 撒花：完成一轮时的即时奖励 ---------- */
+  function confetti(n) {
+    if (!cfg.motion) return;
+    const count = n || 26;
+    const emojis = ['⭐', '✨', '🎉', '🌟', '🎈'];
+    const layer = document.createElement('div');
+    layer.className = 'joy-layer';
+    for (let i = 0; i < count; i++) {
+      const s = document.createElement('span');
+      s.textContent = emojis[i % emojis.length];
+      s.style.left = (Math.random() * 100) + '%';
+      s.style.fontSize = (14 + Math.random() * 18) + 'px';
+      s.style.animationDelay = (Math.random() * 0.5) + 's';
+      s.style.animationDuration = (1.4 + Math.random() * 0.9) + 's';
+      layer.appendChild(s);
+    }
+    document.body.appendChild(layer);
+    setTimeout(() => layer.remove(), 2800);
+  }
+
+  /* ---------- 开关 ---------- */
+  function setSound(on) { cfg.sound = !!on; save(); if (on) sfx.tap(); }
+  function setMotion(on) { cfg.motion = !!on; save(); }
+  function get() { return { sound: cfg.sound, motion: cfg.motion }; }
+
+  return { sfx, typewriter, pulse, confetti, setSound, setMotion, get };
+})();

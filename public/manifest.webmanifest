@@ -1,0 +1,16 @@
+{
+  "name": "齐做礼仪小老师",
+  "short_name": "礼仪小老师",
+  "description": "特殊教育需要儿童的生活与社交礼仪练习平台",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F5F7FB",
+  "theme_color": "#FFC94D",
+  "lang": "zh-Hant",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "assets/icons/join.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

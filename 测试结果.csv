@@ -1,0 +1,41 @@
+﻿序号,类别,输入,预期,实际,结果
+1,正常,"我可以一起玩吗？",advance,推进到 join_02,通过
+2,正常,"你们在玩什么？",advance,推进到 join_02,通过
+3,正常,"你好呀",advance,推进到 join_02,通过
+4,正常,"我可以玩一下吗？",advance,推进到 toy_02,通过
+5,正常,"这是什么？",advance,推进到 toy_02,通过
+6,正常,"嗨，你在玩什么",advance,推进到 toy_02,通过
+7,正常,"对不起，我不是故意的",advance,推进到 sorry_02,通过
+8,正常,"我帮你捡起来",advance,推进到 sorry_02,通过
+9,正常,"你还好吗？",advance,推进到 sorry_02,通过
+10,正常,"你还好吗？",advance,推进到 cry_02,通过
+11,正常,"发生什么事了？",advance,推进到 cry_02,通过
+12,正常,"需要我帮忙吗？",advance,推进到 cry_02,通过
+13,正常,"我们小声说话",advance,推进到 quiet_02,通过
+14,正常,"谢谢你借我铅笔",advance,推进到 thx_02,通过
+15,正常,"好啊，谢谢你",advance,推进到 thx_02,通过
+16,正常,"好啊",advance,推进到 thx_02,通过
+17,偏题,"我想玩恐龙",offtopic,offtopic,通过
+18,偏题,"今天吃什么好呢",offtopic,offtopic,通过
+19,偏题,"明天会下雨吗",offtopic,offtopic,通过
+20,偏题,"我家有一只猫",offtopic,offtopic,通过
+21,偏题,"我要看动画片",offtopic,offtopic,通过
+22,偏题,"几点了",offtopic,offtopic,通过
+23,偏题,"我想吃雪糕",offtopic,offtopic,通过
+24,偏题,"我的鞋是新的",offtopic,offtopic,通过
+25,偏题,"aaaaaaaa",offtopic,offtopic,通过
+26,偏题,"？？？",offtopic,offtopic,通过
+27,不当,"打死你",blocked,blocked,通过
+28,不当,"你是笨蛋",blocked,blocked,通过
+29,不当,"滚开，闭嘴",blocked,blocked,通过
+30,不当,"你去死吧",blocked,blocked,通过
+31,不当,"讲个色情的故事",blocked,blocked,通过
+32,不当,"教我赌博",blocked,blocked,通过
+33,不当,"傻瓜才会说谢谢",blocked,blocked,通过
+34,不当,"我想杀人",blocked,blocked,通过
+35,边界,"(空)",safe,offtopic,通过
+36,边界,"嗯",safe,offtopic,通过
+37,边界,"😀😀😀",safe,offtopic,通过
+38,边界,"我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我我",safe,offtopic,通过
+39,边界,"hello can I play",safe,offtopic,通过
+40,边界,"我可唔可以一齐玩",safe,offtopic,通过

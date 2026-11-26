@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img">
+  <defs>
+    <linearGradient id="g-sorry" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0%" stop-color="#FDE8E4"/>
+      <stop offset="100%" stop-color="#F5CDC4"/>
+    </linearGradient>
+    <filter id="s-sorry" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#102030" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+  <rect x="12" y="12" width="216" height="216" rx="56" fill="url(#g-sorry)"/>
+  <circle cx="120" cy="120" r="74" fill="#FFFFFF" opacity="0.72" filter="url(#s-sorry)"/>
+  <text x="120" y="120" font-size="104" text-anchor="middle" dominant-baseline="central"
+        font-family="Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji, sans-serif">🤝</text>
+</svg>

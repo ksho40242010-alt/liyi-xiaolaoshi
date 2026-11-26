@@ -1,0 +1,15 @@
+﻿node_modules/
+.chrome-profile/
+.probe-profile/
+.grow-probe-profile/
+server.log
+server.err
+.env
+.idea/
+data/kb.db
+data/kb.db-wal
+data/kb.db-shm
+shots/
+tools/kb_out.txt
+tools/api_out.txt
+*.zip

@@ -1,0 +1,92 @@
+﻿/* 离线缓存：课堂断网、平板安装后照样能用
+   改了前端文件记得把 VERSION 加一，否则浏览器还会用旧缓存。 */
+
+const VERSION = 'liyi-v14';
+const SHELL = [
+  './',
+  'index.html',
+  'css/app.css',
+  'js/content.js',
+  'js/kb-lite.js',
+  'js/voice.js',
+  'js/anim.js',
+  'js/play.js',
+  'js/engine.js',
+  'js/speech.js',
+  'js/records.js',
+  'js/profile.js',
+  'js/plan.js',
+  'js/joy.js',
+  'js/app.js',
+  'favicon.svg',
+  'manifest.webmanifest',
+  'assets/icons/turn.svg',
+  'assets/icons/wait.svg',
+  'assets/icons/join.svg',
+  'assets/icons/sorry.svg',
+  'assets/icons/thanks.svg',
+  'assets/icons/interrupt.svg',
+  'assets/icons/share.svg',
+  'assets/icons/quiet.svg',
+  'assets/icons/listen.svg',
+  'assets/icons/need.svg',
+  'assets/icons/refuse.svg',
+  'assets/icons/comfort.svg',
+  'assets/icons/queue.svg',
+  'assets/icons/greet.svg',
+  'assets/icons/help.svg',
+  'assets/icons/borrow.svg',
+  'assets/icons/visit.svg',
+  'assets/icons/table.svg',
+  'assets/icons/cough.svg',
+  'assets/icons/hygiene.svg',
+  'assets/icons/safety.svg',
+  'assets/icons/intro.svg',
+  'assets/icons/bye.svg',
+  'assets/icons/feel.svg'
+];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(
+    caches.open(VERSION)
+      .then((c) => c.addAll(SHELL).catch(() => null))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.indexOf('/api/') === 0) return;   // 接口永远走网络
+
+  // 页面导航：先网络，断了就用缓存的首屏
+  if (req.mode === 'navigate') {
+    e.respondWith(fetch(req).catch(() => caches.match('index.html')));
+    return;
+  }
+
+  // 静态资源：先用缓存，同时后台更新
+  e.respondWith(
+    caches.match(req).then((hit) => {
+      const net = fetch(req).then((res) => {
+        if (res && res.ok) caches.open(VERSION).then((c) => c.put(req, res.clone()));
+        return res;
+      }).catch(() => hit);
+      return hit || net;
+    })
+  );
+});
+
+
+
