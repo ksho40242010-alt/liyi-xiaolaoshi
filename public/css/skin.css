@@ -374,3 +374,164 @@ h1,h2,h3,.brand,.card .nm,.script-card .tt,.modal-sentence,.reward-card h2,
   body{background:#fff}
   .card{border-color:#ddd; box-shadow:none}
 }
+
+/* =========================================================
+   組件 v2：卡片 / 情境 / 繪畫 / 檔案 / 教師端
+   ========================================================= */
+
+/* ---------- 圖卡 ---------- */
+.card{
+  position:relative; min-height:198px; padding:18px 18px 16px;
+  border-radius:24px; border:1px solid var(--line);
+  background:linear-gradient(180deg,#FFFFFF 0%,#FFFCF6 100%);
+  box-shadow:0 2px 4px rgba(110,96,78,.03), 0 10px 24px rgba(110,96,78,.05);
+  display:flex; flex-direction:column; align-items:flex-start; gap:9px;
+  overflow:hidden;
+}
+.card > *{position:relative; z-index:1}
+.card::before{
+  content:""; position:absolute; right:-30px; bottom:-46px; width:132px; height:132px;
+  border-radius:50%; z-index:0;
+  background:radial-gradient(circle at 40% 40%, rgba(201,220,197,.4), rgba(201,220,197,0) 70%);
+}
+.card .ico{
+  width:70px; height:70px; border-radius:20px; display:grid; place-items:center;
+  background:#F1F7EE; margin-bottom:2px; transition:transform .18s ease;
+}
+.card .ico img{width:54px; height:54px; border-radius:14px; box-shadow:none}
+.card:nth-child(5n+2) .ico{background:#EEF5FB}
+.card:nth-child(5n+3) .ico{background:#F4F0FA}
+.card:nth-child(5n+4) .ico{background:#FBF3E6}
+.card:nth-child(5n+5) .ico{background:#F7F1EA}
+.card .nm{font-size:1.04em; font-weight:700; color:var(--deep)}
+.card .sen{font-size:.85em; color:var(--muted); line-height:1.55}
+.card .lvl{
+  position:absolute; top:16px; right:16px; margin:0; z-index:2;
+  font-size:.66em; padding:3px 10px; border-radius:999px;
+  background:#F2EEF8; color:#6E5E82; letter-spacing:.04em;
+}
+.card .lvl.p0{background:#E9F3E4; color:#4A6B45}
+.card:hover{transform:translateY(-4px)}
+.card:hover .ico{transform:scale(1.05)}
+
+/* ---------- 情境卡 ---------- */
+.script-card{
+  position:relative; padding:22px 22px 20px; border-radius:24px;
+  background:linear-gradient(180deg,#FFFFFF,#FFFCF6);
+  display:flex; flex-direction:column; gap:8px; min-height:172px;
+}
+.script-card .ico{
+  width:58px; height:58px; border-radius:18px; display:grid; place-items:center;
+  font-size:1.7em; background:#F3F7F0; margin-bottom:4px;
+}
+.script-card:nth-child(3n+2) .ico{background:#F5F1FB}
+.script-card:nth-child(3n+3) .ico{background:#FBF2E8}
+.script-card .tt{font-size:1.05em}
+.script-card .gl{font-size:.84em; color:var(--muted); line-height:1.6}
+.script-card .mt{
+  margin-top:auto; font-size:.74em; color:#6F8E86;
+  background:#EFF6F2; border-radius:999px; padding:4px 12px; align-self:flex-start;
+}
+.script-card::after{
+  content:"→"; position:absolute; right:20px; bottom:18px; color:#B9C6B4; font-size:1.05em;
+}
+
+/* ---------- 今日小任務 ---------- */
+.daily{border-radius:24px; padding:18px 20px; background:linear-gradient(180deg,#FFFFFF,#FFFCF6)}
+.daily-head{gap:12px}
+.daily-title{font-size:1.02em}
+.daily-stars{border-radius:999px; padding:6px 16px; font-weight:700}
+.daily-item{border-radius:16px; border-color:var(--line); background:#FFFDF9}
+.daily-item .ic{width:34px; height:34px; border-radius:12px; display:grid; place-items:center; background:#F3F7F0; font-size:1.05em}
+.daily-item.done .ic{background:#E9F3E4}
+.badge-item{border-radius:999px; padding:6px 12px}
+
+/* ---------- 彈窗 ---------- */
+.modal-card{padding:30px 30px 26px}
+.modal-icon{
+  width:96px; height:96px; border-radius:26px; display:grid; place-items:center;
+  background:#F3F7F0; margin-bottom:14px;
+}
+.modal-icon img{width:80px; height:80px; border-radius:18px; margin:0}
+.modal-sentence{
+  font-size:1.26em; line-height:1.7; color:var(--deep);
+  background:#F6FAF3; border:1px solid #DDEAD8; border-radius:18px;
+  padding:14px 18px; margin:10px 0 12px;
+}
+.modal-why{font-size:.9em; line-height:1.8}
+.steps{counter-reset:step; list-style:none; margin:14px 0 8px; padding:0}
+.steps li{counter-increment:step; position:relative; padding-left:34px; margin-bottom:10px; font-size:.92em}
+.steps li::before{
+  content:counter(step); position:absolute; left:0; top:1px;
+  width:22px; height:22px; border-radius:50%; background:#E9F3E4; color:#4A6B45;
+  font-size:.72em; font-weight:700; display:grid; place-items:center;
+}
+.hint-chips{gap:10px}
+.hint-chip{padding:10px 16px; border-radius:999px; background:#FBF3E6; border:1px solid #EBDDC6; color:#6B5220; font-size:.86em}
+
+/* ---------- 情景互動 ---------- */
+.stage{border-radius:26px; padding:26px 28px}
+.stage-scene{font-size:1.02em; line-height:1.85}
+.avatar{width:48px; height:48px; box-shadow:0 4px 12px rgba(110,96,78,.08)}
+.run-head{gap:12px; margin-bottom:16px}
+.run-goal{
+  font-size:.95em; color:var(--deep); background:#F6FAF3; border:1px solid #DDEAD8;
+  border-radius:999px; padding:8px 16px;
+}
+.run-progress{font-size:.8em; color:var(--muted)}
+.chat{gap:14px}
+.msg .bubble{padding:14px 18px; border-radius:20px}
+.hintbar{gap:12px}
+.hint-btn{border-radius:16px; padding:14px 18px; font-size:.94em; line-height:1.5}
+.composer input{min-height:58px}
+
+/* ---------- 繪畫 ---------- */
+.draw-main,.draw-side{border-radius:24px}
+.canvas-holder{
+  border-radius:18px; border:1px dashed #D9CDB8;
+  background:
+    radial-gradient(rgba(150,130,100,.05) 1px, transparent 1.2px) 0 0/8px 8px,
+    #FFFDF8;
+}
+.pen{width:46px; height:46px; border-radius:16px; box-shadow:inset 0 0 0 3px #fff, 0 2px 6px rgba(110,96,78,.12)}
+.pen.is-on{transform:translateY(-2px); box-shadow:inset 0 0 0 3px #fff, 0 0 0 2px #4A4238}
+.tool-btn{border-radius:14px; padding:0 14px}
+.tag{border-radius:999px; padding:0 16px}
+.ask-result{border-radius:18px; padding:16px 18px}
+.drill{border-radius:18px}
+
+/* ---------- 成長檔案 ---------- */
+.panel{border-radius:24px; padding:22px}
+.panel h2{font-size:1.02em; display:flex; align-items:center; gap:8px}
+.plan-day{border-radius:18px; padding:16px 18px; background:#FFFDF9}
+.plan-day .d{font-size:.72em; padding:3px 12px}
+.plan-day .go .chip{border-radius:999px}
+.journal-list{gap:8px}
+.jr{border-radius:0 10px 10px 0; padding:6px 10px; background:#FFFDF9}
+.report-kpi .k{border-radius:14px; padding:10px 14px}
+.report-box .trend i{border-radius:6px 6px 0 0}
+
+/* ---------- 教師端 ---------- */
+.t-col{border-radius:24px}
+.t-sc{border-radius:16px; border-color:var(--line); background:#FFFDF9}
+.t-sc:hover{border-color:#CFE0C8}
+.t-mirror{border-radius:18px}
+.t-takeover input{border-radius:14px}
+.t-item{border-radius:0 10px 10px 0; background:#FFFDF9; padding:8px 12px}
+
+/* ---------- 手機微調 ---------- */
+@media (max-width:768px){
+  .card{min-height:0; padding:14px; border-radius:20px}
+  .card .ico{width:56px; height:56px; border-radius:16px}
+  .card .ico img{width:44px; height:44px}
+  .card .lvl{position:static; margin:0 0 2px; align-self:flex-start}
+  .card::before{display:none}
+  .script-card{padding:16px; border-radius:20px; min-height:0}
+  .daily{padding:14px; border-radius:20px}
+  .modal-card{border-radius:22px; padding:22px 18px 20px}
+  .modal-icon{width:76px; height:76px; border-radius:20px}
+  .modal-icon img{width:64px; height:64px}
+  .stage{padding:16px; border-radius:20px}
+  .hint-btn{padding:12px 14px; font-size:.9em}
+  .run-goal{font-size:.86em; padding:6px 12px}
+}

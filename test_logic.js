@@ -115,6 +115,27 @@ cases.forEach(([t, want]) => {
     ok(sum.length === 3 && sum[0].indexOf('完成') >= 0, 'summary ' + sc.id);
   }
 
+  // 5. 相鄰步驟不得要求說同一句話（內容層）
+  const nrm = s => String(s || '').replace(/[\s\u3000，。！？、,.!?~～…「」（）()]/g, '');
+  C.scripts.forEach(sc => {
+    const order = []; let nid = sc.start; const seen = new Set();
+    while (nid && !seen.has(nid)) { seen.add(nid); order.push(nid); nid = sc.nodes[nid].next; }
+    for (let i = 1; i < order.length; i++) {
+      const prev = sc.nodes[order[i - 1]].hints.map(nrm);
+      const cur = sc.nodes[order[i]].hints.map(nrm);
+      const dup = cur.filter(h => prev.indexOf(h) >= 0);
+      ok(dup.length === 0, 'no repeated hint ' + sc.id + '/' + order[i], dup.join(','));
+    }
+  });
+
+  // 6. 孩子重複同一句時，要提醒換一句，而不是又問一次
+  let sr = E.createSession('s1');
+  await E.reply(sr, '我可以一起玩嗎？');
+  const rr = await E.reply(sr, '我可以一起玩嗎？');
+  ok(rr.flag === 'repeat', 'repeat line is flagged', rr.flag);
+  ok(!rr.advanceTo, 'repeat does not advance');
+  ok(!!rr.hint, 'repeat offers a new line to try');
+
   console.log('\n  PASS ' + pass + ' / FAIL ' + fail);
   process.exit(fail ? 1 : 0);
 })();

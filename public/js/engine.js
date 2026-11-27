@@ -76,6 +76,9 @@ window.Engine = (function () {
       miss: 0,
       hintUsed: 0,
       turns: [],
+      lastText: '',
+      lastIntent: '',
+      lastReply: '',
       finished: false
     };
   }
@@ -85,6 +88,16 @@ window.Engine = (function () {
     if (!arr || !arr.length) return null;
     counters[key] = (counters[key] || 0) + 1;
     return arr[counters[key] % arr.length];
+  }
+
+  /* 不要連續回同一句（同一個節點重複進來時特別容易） */
+  function pickFresh(arr, key, avoid) {
+    if (!arr || !arr.length) return null;
+    if (arr.length === 1) return arr[0];
+    counters[key] = (counters[key] || 0) + 1;
+    let out = arr[counters[key] % arr.length];
+    if (out === avoid) out = arr[(counters[key] + 1) % arr.length];
+    return out;
   }
 
   function localReply(session, input) {
@@ -103,8 +116,8 @@ window.Engine = (function () {
     // 命中白名單
     if (node.allow.indexOf(cls.intent) >= 0) {
       const pool = node.replies[cls.intent] || [];
-      const text = pick(pool, session.nodeId + '_' + cls.intent) ||
-        pick(node.replies[node.allow[0]], session.nodeId + '_fallback');
+      const text = pickFresh(pool, session.nodeId + '_' + cls.intent, session.lastReply) ||
+        pickFresh(node.replies[node.allow[0]], session.nodeId + '_fallback', session.lastReply);
       session.miss = 0;
       session.done.push(session.nodeId);
       const nextId = node.next;
@@ -211,6 +224,29 @@ window.Engine = (function () {
     const gated = node && node.allow.indexOf(cls.intent) >= 0;
     const ruleResult = localReply(session, input);
 
+    /* 重複偵測：孩子把剛剛那句原封不動再說一次，而且劇本要求的是下一個動作，
+       就不要再回同一段拉回，直接告訴他「換一句」，並給出這一步的例句。 */
+    const repeated = !!(node && session.lastText && norm(input) === norm(session.lastText));
+    if (repeated && !gated && cls.intent !== 'blocked') {
+      const alt = (node.hints && node.hints[0]) || '';
+      const r = {
+        text: '這句話剛剛說過了，換一句試試看？' + (alt ? '例如：「' + alt + '」' : ''),
+        intent: cls.intent,
+        label: '重複',
+        mode: 'rule',
+        flag: 'repeat',
+        hint: alt || null,
+        advanceTo: null,
+        finished: false
+      };
+      session.miss += 1;
+      session.turns.push({ role: 'child', text: input, intent: r.label, matched: false, mode: r.mode, at: Date.now() });
+      session.turns.push({ role: 'ai', text: r.text, intent: r.label, flag: r.flag, at: Date.now() });
+      session.lastText = input;
+      r.latency = Date.now() - t0;
+      return r;
+    }
+
     let result = ruleResult;
     if (!staticMode && state.mode !== 'rule' && node) {
       try {
@@ -290,6 +326,10 @@ window.Engine = (function () {
 
     if (result.finished) session.finished = true;
     else if (result.advanceTo) session.nodeId = result.advanceTo;
+
+    session.lastText = input;
+    session.lastIntent = gated ? cls.intent : session.lastIntent;
+    session.lastReply = result.text;
 
     result.latency = Date.now() - t0;
     return result;
