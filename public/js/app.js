@@ -407,6 +407,20 @@
     });
   }
 
+  /* 語音提示：先說對方剛剛的話（如果有），再讀新場景，最後問一句。
+     不識字的小朋友主要靠這一串聽著跟上。 */
+  function speakScene(lead, withHint) {
+    const node = E.nodeOf(session.scriptId, session.nodeId);
+    if (!node) return;
+    const parts = [];
+    if (lead) parts.push(lead);
+    parts.push(node.scene);
+    if (withHint && node.hints && node.hints[0]) parts.push('你可以說：' + node.hints[0]);
+    else parts.push('想一想，你可以怎麼說呢？');
+    if (window.Voice && Voice.speakList) Voice.speakList(parts);
+    else { parts.forEach(p => speak(p)); }
+  }
+
   function startScript(id) {
     session = E.createSession(id);
     if (!session) return;
@@ -422,7 +436,7 @@
     renderStage();
     renderHints();
     pushState();
-    speak(E.nodeOf(session.scriptId, session.nodeId).scene);
+    speakScene();
   }
 
   const SCENE_PROPS = {
@@ -534,12 +548,12 @@
     else meta = '規則 · ' + r.latency + 'ms';
     addMsg('ai', r.text, meta, { type: true });
     paintBadge(r.mode);
-    speak(r.text);
     if (window.Anim) Anim.talk('ai');
 
     if (r.flag === 'blocked' || r.flag === 'offtopic') J.sfx.oops();
 
     if (session.finished) {
+      speak(r.text);
       addMsg('sys', '這個情境練完了，做得不錯！可以換一個情境繼續。');
       renderHints();
       saveRun();
@@ -559,6 +573,9 @@
       else if (r.flag === 'stuck') J.sfx.pop();
       renderStage();
       renderHints(true);
+      /* 換了新場景：把對方那句、新場景、追問一起讀出來 */
+      if (r.advanceTo) speakScene(r.text);
+      else speak(r.text);
     }
     pushState();
   }
@@ -621,6 +638,15 @@
     saveRun();
     startScript(session.scriptId);
   });
+
+  /* 再聽一次：場景 + 這一步可以怎麼說 */
+  if ($('btnReadStage')) {
+    $('btnReadStage').addEventListener('click', () => {
+      if (!session) return;
+      J.sfx.tap();
+      speakScene(null, true);
+    });
+  }
 
   /* 練完的獎勵畫面：孩子看得懂的三顆星 + 兩個選擇，不寫任何評語 */
   function showReward() {

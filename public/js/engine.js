@@ -23,6 +23,54 @@ window.Engine = (function () {
     '我們可以用別的說法，你想再試一次嗎？'
   ];
 
+  /* 只要孩子說的是「往好的方向」的話，就算過關。
+     這裡列出所有正向社交意圖：不在劇本建議清單里，也一樣讓他繼續走下去。 */
+  const POSITIVE = [
+    'greet', 'request', 'ask_what', 'turn', 'wait', 'sorry', 'thanks', 'comfort',
+    'quiet', 'share', 'help', 'need', 'listen', 'yes', 'borrow', 'visit',
+    'table', 'cough', 'hygiene', 'safety', 'intro', 'bye', 'feel'
+  ];
+
+  /* 劇本沒預設這種說法時：先接住孩子的話（一兩個字），再用這一幕最自然的回應把故事帶下去。
+     不強迫孩子複述標準句。 */
+  const ACK = {
+    sorry: '沒關係。',
+    thanks: '不客氣。',
+    comfort: '謝謝你。',
+    help: '謝謝你願意幫忙。',
+    share: '好啊。',
+    intro: '很高興認識你。',
+    bye: '再見。',
+    feel: '我明白。',
+    yes: '嗯。'
+  };
+
+  const SOFT_FALLBACK = {
+    greet: ['你好呀！'],
+    request: ['好啊，一起吧。'],
+    ask_what: ['我來說給你聽。'],
+    turn: ['好啊，換你。'],
+    wait: ['好，謝謝你願意等。'],
+    sorry: ['沒關係，謝謝你說出來。'],
+    thanks: ['不客氣！'],
+    comfort: ['謝謝你關心我。'],
+    quiet: ['好，我們小聲一點。'],
+    share: ['好啊，一起用。'],
+    help: ['謝謝你願意幫忙。'],
+    need: ['好，你先去，我在這裡等你。'],
+    listen: ['好，那就這樣。'],
+    yes: ['嗯，好啊。'],
+    borrow: ['可以呀，用完還我就好。'],
+    visit: ['歡迎歡迎，請進。'],
+    table: ['好，一起吃吧。'],
+    cough: ['沒關係，記得洗洗手。'],
+    hygiene: ['好習慣！'],
+    safety: ['好，注意安全。'],
+    intro: ['很高興認識你。'],
+    bye: ['再見，路上小心。'],
+    feel: ['謝謝你告訴我你的感覺。']
+  };
+
   function norm(s) {
     return String(s || '')
       .replace(/[\s\u3000]+/g, '')
@@ -113,16 +161,28 @@ window.Engine = (function () {
       };
     }
 
-    // 命中白名單
-    if (node.allow.indexOf(cls.intent) >= 0) {
-      const pool = node.replies[cls.intent] || [];
-      const text = pickFresh(pool, session.nodeId + '_' + cls.intent, session.lastReply) ||
-        pickFresh(node.replies[node.allow[0]], session.nodeId + '_fallback', session.lastReply);
+    // 命中白名單（或任何正向說法）
+    const inAllow = node.allow.indexOf(cls.intent) >= 0;
+    const positive = POSITIVE.indexOf(cls.intent) >= 0;
+    if (inAllow || positive) {
+      const key = session.nodeId + '_' + cls.intent;
+      let text = null;
+      if (inAllow) {
+        text = pickFresh(node.replies[cls.intent], key, session.lastReply) ||
+          pickFresh(node.replies[node.allow[0]], session.nodeId + '_fallback', session.lastReply);
+      } else {
+        /* 不在建議清單，但說得正向：先接住，再用這一幕的自然回應帶下去 */
+        const base = pickFresh(node.replies[node.allow[0]] || SOFT_FALLBACK[cls.intent] || ['好，我們繼續。'],
+          session.nodeId + '_soft', session.lastReply);
+        const ack = ACK[cls.intent] || '';
+        text = ack && base && base.indexOf(ack) !== 0 ? ack + base : (base || '好，我們繼續。');
+      }
       session.miss = 0;
       session.done.push(session.nodeId);
       const nextId = node.next;
       return {
         text: text, intent: cls.intent, label: cls.label, mode: 'rule',
+        soft: !inAllow,
         advanceTo: nextId, finished: !nextId
       };
     }
@@ -221,13 +281,16 @@ window.Engine = (function () {
       return r;
     }
 
-    const gated = node && node.allow.indexOf(cls.intent) >= 0;
+    const inAllow = !!(node && node.allow.indexOf(cls.intent) >= 0);
+    const positive = POSITIVE.indexOf(cls.intent) >= 0;
+    const gated = !!(node && (inAllow || positive));
+    const softAccept = gated && !inAllow;
     const ruleResult = localReply(session, input);
 
     /* 重複偵測：孩子把剛剛那句原封不動再說一次，而且劇本要求的是下一個動作，
        就不要再回同一段拉回，直接告訴他「換一句」，並給出這一步的例句。 */
     const repeated = !!(node && session.lastText && norm(input) === norm(session.lastText));
-    if (repeated && !gated && cls.intent !== 'blocked') {
+    if (repeated && !inAllow && cls.intent !== 'blocked') {
       const alt = (node.hints && node.hints[0]) || '';
       const r = {
         text: '這句話剛剛說過了，換一句試試看？' + (alt ? '例如：「' + alt + '」' : ''),
@@ -248,7 +311,7 @@ window.Engine = (function () {
     }
 
     let result = ruleResult;
-    if (!staticMode && state.mode !== 'rule' && node) {
+    if (!staticMode && state.mode !== 'rule' && node && !softAccept) {
       try {
         const data = await askModel({
           scene: node.scene,

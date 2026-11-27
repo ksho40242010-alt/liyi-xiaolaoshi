@@ -469,6 +469,9 @@ h1,h2,h3,.brand,.card .nm,.script-card .tt,.modal-sentence,.reward-card h2,
 .hint-chips{gap:10px}
 .hint-chip{padding:10px 16px; border-radius:999px; background:#FBF3E6; border:1px solid #EBDDC6; color:#6B5220; font-size:.86em}
 
+/* 提示卡：點一下會讀出來 */
+.hint-btn::before{content:"🔊 "; opacity:.7}
+
 /* ---------- 情景互動 ---------- */
 .stage{border-radius:26px; padding:26px 28px}
 .stage-scene{font-size:1.02em; line-height:1.85}

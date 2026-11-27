@@ -62,7 +62,7 @@ cases.forEach(([t, want]) => {
   // 偏題兩次 -> 給提示卡
   s = E.createSession('s1');
   const a = await E.reply(s, '今天天氣怎麼樣');
-  const b = await E.reply(s, '我想喫冰淇淋');
+  const b = await E.reply(s, '我想吃冰淇淋');
   ok(a.flag === 'offtopic', 'first offtopic redirect', a.flag);
   ok(b.flag === 'stuck' && b.hint, 'second offtopic -> hint', b.flag);
 
@@ -135,6 +135,15 @@ cases.forEach(([t, want]) => {
   ok(rr.flag === 'repeat', 'repeat line is flagged', rr.flag);
   ok(!rr.advanceTo, 'repeat does not advance');
   ok(!!rr.hint, 'repeat offers a new line to try');
+
+  // 7. 不必說「標準答案」：只要往好的方向說，就應該往下走
+  let so = E.createSession('s1');
+  const soft = await E.reply(so, '謝謝你告訴我');
+  ok(!!soft.advanceTo, 'positive-but-nonstandard line still advances', soft.text);
+  ok(so.nodeId === 'join_02', 'soft accept moves to next node');
+  const soft2 = E.createSession('s2');
+  const r2 = await E.reply(soft2, '你好，我可以看看这辆车吗');
+  ok(!!r2.advanceTo, 'greeting+asking advances', r2.intent);
 
   console.log('\n  PASS ' + pass + ' / FAIL ' + fail);
   process.exit(fail ? 1 : 0);

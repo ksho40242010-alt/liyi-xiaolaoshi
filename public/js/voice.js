@@ -85,6 +85,34 @@ window.Voice = (function () {
     try { speechSynthesis.cancel(); } catch (e) { /* ignore */ }
   }
 
+  /* 連續朗讀：先說話，再讀場景，再接一句提問。
+     小朋友不識字時，主要靠這一串語音跟上。 */
+  function speakList(items, opts) {
+    if (!supported || !enabled) return false;
+    const list = (Array.isArray(items) ? items : [items]).map(clean).filter(Boolean);
+    if (!list.length) return false;
+    const o = opts || {};
+    try { speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+    let i = 0;
+    const next = () => {
+      if (i >= list.length) return;
+      const t = list[i++];
+      try {
+        const u = new SpeechSynthesisUtterance(t);
+        u.lang = 'zh-CN';
+        u.rate = o.rate || 0.92;
+        u.pitch = o.pitch || 1.05;
+        u.volume = o.volume == null ? 1 : o.volume;
+        if (voice) u.voice = voice;
+        u.onend = next;
+        u.onerror = next;
+        speechSynthesis.speak(u);
+      } catch (e) { /* ignore */ }
+    };
+    next();
+    return true;
+  }
+
   function setEnabled(on) {
     enabled = !!on;
     try { localStorage.setItem(KEY, enabled ? '1' : '0'); } catch (e) { /* ignore */ }
@@ -94,7 +122,7 @@ window.Voice = (function () {
   function isEnabled() { return enabled; }
 
   return {
-    speak: speak, stop: stop, setEnabled: setEnabled, isEnabled: isEnabled,
+    speak: speak, speakList: speakList, stop: stop, setEnabled: setEnabled, isEnabled: isEnabled,
     supported: supported, get voiceName() { return voice ? voice.name : ''; }
   };
 })();
