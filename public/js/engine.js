@@ -457,7 +457,9 @@ window.Engine = (function () {
   function shorten(s, max) {
     const t = String(s || '').replace(/\s+/g, '').trim();
     if (t.length <= max) return t;
-    const parts = t.split(/(?<=[。！？])/);
+    let parts = t.split(/(?<=[。！？])/);
+    /* 開頭如果是「不可以。」「要。」這種光禿禿的判斷，先拿掉，留具體做法 */
+    if (parts.length > 1 && parts[0].length <= 4) parts = parts.slice(1);
     let out = '';
     for (const p of parts) {
       if ((out + p).length > max) break;
@@ -465,6 +467,23 @@ window.Engine = (function () {
     }
     if (!out) out = t.slice(0, max - 1) + '…';
     return out;
+  }
+
+  /* 知識庫排序：看問題字面和孩子的話重疊多少，避免「答錯題」 */
+  function rankHits(input, hits) {
+    const q = norm(input);
+    const grams = [];
+    for (let i = 0; i < q.length - 1; i++) grams.push(q.slice(i, i + 2));
+    return hits.map(h => {
+      const hq = norm(h.q || '');
+      const ha = norm(h.a || '');
+      let bonus = 0;
+      grams.forEach(g => {
+        if (hq.indexOf(g) >= 0) bonus += 3;
+        else if (ha.indexOf(g) >= 0) bonus += 1;
+      });
+      return Object.assign({}, h, { rank: (Number(h.score) || 0) + bonus });
+    }).sort((a, b) => b.rank - a.rank);
   }
 
   const KB_MIN_SCORE = 8;
@@ -538,7 +557,7 @@ window.Engine = (function () {
     }
 
     /* 1) 先查離線知識庫（太弱就不算命中，交給模型） */
-    const hits = await askKbTop(input, 3);
+    const hits = rankHits(input, await askKbTop(input, 3));
     const best = hits[0];
     if (best && best.a && (best.score == null || best.score >= KB_MIN_SCORE)) {
       const plain = shorten(best.a, 42);
