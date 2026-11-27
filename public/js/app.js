@@ -212,7 +212,7 @@
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'daily-item' + (t.done ? ' done' : '');
-      b.innerHTML = '<span class="ic">' + t.icon + '</span>' +
+      b.innerHTML = '<span class="ic"><img src="assets/icons/' + t.id + '.svg" alt=""></span>' +
         '<span><span class="nm">' + escapeHtml(t.name) + '</span>' +
         '<span class="sn">　' + escapeHtml(t.sentence || '') + '</span></span>' +
         '<span class="ck">' + (t.done ? '✅' : '○') + '</span>';
@@ -398,7 +398,7 @@
       const b = document.createElement('button');
       b.className = 'script-card';
       b.innerHTML =
-        '<div class="ico">' + s.icon + '</div>' +
+        '<div class="ico"><img src="assets/icons/sc-' + s.id + '.svg" alt="" loading="lazy"></div>' +
         '<div class="tt">' + s.title + '</div>' +
         '<div class="gl">目標：' + s.goal + '</div>' +
         '<div class="mt">約 ' + s.minutes + ' 分鐘 · ' + Object.keys(s.nodes).length + ' 個環節</div>';
@@ -1232,7 +1232,7 @@
       const b = document.createElement('button');
       b.className = 't-sc';
       b.dataset.id = s.id;
-      b.innerHTML = '<div class="tt">' + s.icon + ' ' + s.title + '</div>' +
+      b.innerHTML = '<div class="tt"><img class="t-sc-ico" src="assets/icons/sc-' + s.id + '.svg" alt=""> ' + s.title + '</div>' +
         '<div class="gl">目標：' + s.goal + '</div>';
       b.addEventListener('click', () => {
         document.querySelectorAll('.t-sc').forEach(x => x.classList.toggle('is-on', x === b));

@@ -396,13 +396,13 @@ h1,h2,h3,.brand,.card .nm,.script-card .tt,.modal-sentence,.reward-card h2,
 }
 .card .ico{
   width:70px; height:70px; border-radius:20px; display:grid; place-items:center;
-  background:#F1F7EE; margin-bottom:2px; transition:transform .18s ease;
+  background:transparent; margin-bottom:2px; transition:transform .18s ease;
 }
-.card .ico img{width:54px; height:54px; border-radius:14px; box-shadow:none}
-.card:nth-child(5n+2) .ico{background:#EEF5FB}
-.card:nth-child(5n+3) .ico{background:#F4F0FA}
-.card:nth-child(5n+4) .ico{background:#FBF3E6}
-.card:nth-child(5n+5) .ico{background:#F7F1EA}
+.card .ico img{width:70px; height:70px; border-radius:20px; box-shadow:none}
+.card:nth-child(5n+2) .ico{background:transparent}
+.card:nth-child(5n+3) .ico{background:transparent}
+.card:nth-child(5n+4) .ico{background:transparent}
+.card:nth-child(5n+5) .ico{background:transparent}
 .card .nm{font-size:1.04em; font-weight:700; color:var(--deep)}
 .card .sen{font-size:.85em; color:var(--muted); line-height:1.55}
 .card .lvl{
@@ -422,10 +422,11 @@ h1,h2,h3,.brand,.card .nm,.script-card .tt,.modal-sentence,.reward-card h2,
 }
 .script-card .ico{
   width:58px; height:58px; border-radius:18px; display:grid; place-items:center;
-  font-size:1.7em; background:#F3F7F0; margin-bottom:4px;
+  background:transparent; margin-bottom:6px;
 }
-.script-card:nth-child(3n+2) .ico{background:#F5F1FB}
-.script-card:nth-child(3n+3) .ico{background:#FBF2E8}
+.script-card .ico img{width:58px; height:58px; display:block; border-radius:18px}
+.script-card:nth-child(3n+2) .ico{background:transparent}
+.script-card:nth-child(3n+3) .ico{background:transparent}
 .script-card .tt{font-size:1.05em}
 .script-card .gl{font-size:.84em; color:var(--muted); line-height:1.6}
 .script-card .mt{
@@ -442,17 +443,18 @@ h1,h2,h3,.brand,.card .nm,.script-card .tt,.modal-sentence,.reward-card h2,
 .daily-title{font-size:1.02em}
 .daily-stars{border-radius:999px; padding:6px 16px; font-weight:700}
 .daily-item{border-radius:16px; border-color:var(--line); background:#FFFDF9}
-.daily-item .ic{width:34px; height:34px; border-radius:12px; display:grid; place-items:center; background:#F3F7F0; font-size:1.05em}
-.daily-item.done .ic{background:#E9F3E4}
+.daily-item .ic{width:34px; height:34px; border-radius:12px; display:grid; place-items:center; background:transparent; font-size:1.05em}
+.daily-item .ic img{width:34px; height:34px; border-radius:12px; display:block}
+.daily-item.done .ic{background:transparent}
 .badge-item{border-radius:999px; padding:6px 12px}
 
 /* ---------- 彈窗 ---------- */
 .modal-card{padding:30px 30px 26px}
 .modal-icon{
   width:96px; height:96px; border-radius:26px; display:grid; place-items:center;
-  background:#F3F7F0; margin-bottom:14px;
+  background:transparent; margin-bottom:14px;
 }
-.modal-icon img{width:80px; height:80px; border-radius:18px; margin:0}
+.modal-icon img{width:96px; height:96px; border-radius:26px; margin:0}
 .modal-sentence{
   font-size:1.26em; line-height:1.7; color:var(--deep);
   background:#F6FAF3; border:1px solid #DDEAD8; border-radius:18px;
@@ -517,6 +519,8 @@ h1,h2,h3,.brand,.card .nm,.script-card .tt,.modal-sentence,.reward-card h2,
 /* ---------- 教師端 ---------- */
 .t-col{border-radius:24px}
 .t-sc{border-radius:16px; border-color:var(--line); background:#FFFDF9}
+.t-sc .tt{display:flex; align-items:center; gap:8px}
+.t-sc-ico{width:26px; height:26px; border-radius:8px; display:inline-block}
 .t-sc:hover{border-color:#CFE0C8}
 .t-mirror{border-radius:18px}
 .t-takeover input{border-radius:14px}
@@ -526,14 +530,14 @@ h1,h2,h3,.brand,.card .nm,.script-card .tt,.modal-sentence,.reward-card h2,
 @media (max-width:768px){
   .card{min-height:0; padding:14px; border-radius:20px}
   .card .ico{width:56px; height:56px; border-radius:16px}
-  .card .ico img{width:44px; height:44px}
+  .card .ico img{width:56px; height:56px; border-radius:16px}
   .card .lvl{position:static; margin:0 0 2px; align-self:flex-start}
   .card::before{display:none}
   .script-card{padding:16px; border-radius:20px; min-height:0}
   .daily{padding:14px; border-radius:20px}
   .modal-card{border-radius:22px; padding:22px 18px 20px}
   .modal-icon{width:76px; height:76px; border-radius:20px}
-  .modal-icon img{width:64px; height:64px}
+  .modal-icon img{width:76px; height:76px; border-radius:20px}
   .stage{padding:16px; border-radius:20px}
   .hint-btn{padding:12px 14px; font-size:.9em}
   .run-goal{font-size:.86em; padding:6px 12px}

@@ -1,15 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img">
-  <defs>
-    <linearGradient id="g-interrupt" x1="0" y1="0" x2="0.6" y2="1">
-      <stop offset="0%" stop-color="#EAF3EC"/>
-      <stop offset="100%" stop-color="#CBE2CF"/>
-    </linearGradient>
-    <filter id="s-interrupt" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#102030" flood-opacity="0.10"/>
-    </filter>
-  </defs>
-  <rect x="12" y="12" width="216" height="216" rx="56" fill="url(#g-interrupt)"/>
-  <circle cx="120" cy="120" r="74" fill="#FFFFFF" opacity="0.72" filter="url(#s-interrupt)"/>
-  <text x="120" y="120" font-size="104" text-anchor="middle" dominant-baseline="central"
-        font-family="Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji, sans-serif">🤫</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img"><rect x="0" y="0" width="96" height="96" rx="26" fill="#FBEFE1"/><rect x="27.0" y="40.0" width="26.0" height="26.0" rx="13.0" fill="#F7DCC4" stroke="#4A4238" stroke-width="4"/><rect x="29.0" y="26.0" width="7.0" height="18.0" rx="3.5" fill="#F7DCC4" stroke="#4A4238" stroke-width="3.4"/><rect x="38.0" y="22.0" width="7.0" height="22.0" rx="3.5" fill="#F7DCC4" stroke="#4A4238" stroke-width="3.4"/><rect x="47.0" y="26.0" width="7.0" height="18.0" rx="3.5" fill="#F7DCC4" stroke="#4A4238" stroke-width="3.4"/><rect x="66" y="18" width="12" height="30" rx="6" fill="#EFC49E" stroke="#4A4238" stroke-width="4"/><circle cx="72" cy="60" r="5" fill="#EFC49E" stroke="#4A4238" stroke-width="3"/></svg>

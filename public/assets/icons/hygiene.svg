@@ -1,15 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img">
-  <defs>
-    <linearGradient id="g-hygiene" x1="0" y1="0" x2="0.6" y2="1">
-      <stop offset="0%" stop-color="#E4F1FB"/>
-      <stop offset="100%" stop-color="#C5E0F4"/>
-    </linearGradient>
-    <filter id="s-hygiene" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#102030" flood-opacity="0.10"/>
-    </filter>
-  </defs>
-  <rect x="12" y="12" width="216" height="216" rx="56" fill="url(#g-hygiene)"/>
-  <circle cx="120" cy="120" r="74" fill="#FFFFFF" opacity="0.72" filter="url(#s-hygiene)"/>
-  <text x="120" y="120" font-size="104" text-anchor="middle" dominant-baseline="central"
-        font-family="Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji, sans-serif">🧼</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img"><rect x="0" y="0" width="96" height="96" rx="26" fill="#E6F0F9"/><path d="M26 30 h30 v14 h-30 z" fill="#9DBFD8" stroke="#4A4238" stroke-width="4" stroke-linejoin="round"/><path d="M56 37 q10 0 10 12" fill="none" stroke="#4A4238" stroke-width="4" stroke-linecap="round"/><path d="M66 52 C71 60.0 70.25 66.5 66 66.5 C61.75 66.5 61 60.0 66 52 Z" fill="#9DBFD8" stroke="#4A4238" stroke-width="3.2"/><path d="M52 60 C57 68.0 56.25 74.5 52 74.5 C47.75 74.5 47 68.0 52 60 Z" fill="#9DBFD8" stroke="#4A4238" stroke-width="3.2"/><path d="M78 60 C83 68.0 82.25 74.5 78 74.5 C73.75 74.5 73 68.0 78 60 Z" fill="#9DBFD8" stroke="#4A4238" stroke-width="3.2"/></svg>
