@@ -479,7 +479,7 @@ window.Engine = (function () {
       const ha = norm(h.a || '');
       let bonus = 0;
       grams.forEach(g => {
-        if (hq.indexOf(g) >= 0) bonus += 3;
+        if (hq.indexOf(g) >= 0) bonus += 6;
         else if (ha.indexOf(g) >= 0) bonus += 1;
       });
       return Object.assign({}, h, { rank: (Number(h.score) || 0) + bonus });
