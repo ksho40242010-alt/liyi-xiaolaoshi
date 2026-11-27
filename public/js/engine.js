@@ -414,9 +414,194 @@ window.Engine = (function () {
     return lines;
   }
 
+  /* ---------- 自由對話（小禮）----------
+     先查離線知識庫；查不到才找模型；模型不可用時用溫和回覆兜底。 */
+  const PERSONA = {
+    name: '小禮',
+    intro: '我是小禮，住在這裡的小老師。你有什麼想問的，都可以問我。'
+  };
+
+  const API_KEY = 'liyi.api.v1';
+
+  function apiCfg() {
+    try {
+      if (typeof localStorage === 'undefined') return {};
+      return JSON.parse(localStorage.getItem(API_KEY) || '{}') || {};
+    } catch (e) { return {}; }
+  }
+
+  function setApiCfg(o) {
+    try { localStorage.setItem(API_KEY, JSON.stringify(o || {})); } catch (e) { }
+  }
+
+  const FREE_SYS = [
+    '你是「小禮」，一個住在兒童禮儀學習程式裡的小老師。',
+    '對象是 5 到 10 歲、可能有特殊教育需要的兒童。',
+    '說話規則：',
+    '1. 一句話，最多 30 個字，用最簡單的中文。',
+    '2. 不用書面語、不用成語、不講大道理。',
+    '3. 先回應孩子的感受或問題，再給一個具體做法。',
+    '4. 不評價好壞、不責備，不說「你錯了」。',
+    '5. 不談危險、血腥、色情、政治；遇到就溫和轉開。',
+    '6. 最後可以用一個簡單的問題，讓孩子繼續說。',
+    '7. 只用中文，不用表情符號。'
+  ].join('\n');
+
+  const FREE_FALLBACK = [
+    '這個我還不太會，不過我們可以一起想一想：你現在最想問哪一件事？',
+    '我還沒學會這個，我們先說說你現在的感覺好嗎？',
+    '這個問題有點難，我們換一個：你今天想練習哪一句話？'
+  ];
+
+  /* 知識庫答案通常偏書面、偏長：先砍到 40 字內，必要時再由模型改寫成孩子的話 */
+  function shorten(s, max) {
+    const t = String(s || '').replace(/\s+/g, '').trim();
+    if (t.length <= max) return t;
+    const parts = t.split(/(?<=[。！？])/);
+    let out = '';
+    for (const p of parts) {
+      if ((out + p).length > max) break;
+      out += p;
+    }
+    if (!out) out = t.slice(0, max - 1) + '…';
+    return out;
+  }
+
+  const KB_MIN_SCORE = 8;
+
+  async function askKbTop(text, n) {
+    const key = norm(text).slice(0, 60);
+    if (!key || key.length < 2) return [];
+    const cacheKey = 'top:' + n + ':' + key;
+    if (kbCache.has(cacheKey)) return kbCache.get(cacheKey);
+    let out = [];
+    try {
+      if (staticMode && window.KB && window.KB.search) {
+        out = window.KB.search(text, n) || [];
+      } else {
+        const res = await fetch('api/kb/ask?limit=' + n + '&q=' + encodeURIComponent(text));
+        if (res.ok) {
+          const data = await res.json();
+          out = (data && data.answers) || [];
+          state.kbOnline = true;
+        }
+      }
+    } catch (e) {
+      state.kbOnline = false;
+      try { if (window.KB && window.KB.search) out = window.KB.search(text, n) || []; } catch (e2) { }
+    }
+    if (out.length) kbCache.set(cacheKey, out);
+    return out;
+  }
+
+  /* 有模型可用時，把知識庫答案改成孩子聽得懂的一句話 */
+  async function rewriteKb(question, hits) {
+    const cfg = apiCfg();
+    const list = (Array.isArray(hits) ? hits : [{ q: '', a: hits }])
+      .map(h => ({ q: String(h.q || ''), a: String(h.a || '') }))
+      .filter(h => h.a);
+    if (!list.length) return '';
+    const payload = {
+      mode: 'rewrite',
+      childInput: question,
+      kb: list,
+      kbText: list.map((h, i) => (i + 1) + ') ' + (h.q ? '問：' + h.q + ' ' : '') + '答：' + h.a).join('\n')
+    };
+    try {
+      if (cfg.endpoint) {
+        const res = await fetch(cfg.endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) return '';
+        const d = await res.json();
+        return String(d.reply || '').trim();
+      }
+      if (!staticMode) {
+        const d = await askModel(payload, 6000);
+        return String(d.reply || '').trim();
+      }
+    } catch (e) { }
+    return '';
+  }
+
+  async function freeChat(text, opts) {
+    const t0 = Date.now();
+    const input = String(text || '').trim();
+    const o = opts || {};
+    if (!input) return { text: '你想跟我說什麼呢？', source: 'empty', latency: 0 };
+
+    const cls = classify(input);
+    if (cls.intent === 'blocked') {
+      return { text: pick(SAFE_REFUSE, 'free_refuse'), source: 'blocked', flag: 'blocked', latency: Date.now() - t0 };
+    }
+
+    /* 1) 先查離線知識庫（太弱就不算命中，交給模型） */
+    const hits = await askKbTop(input, 3);
+    const best = hits[0];
+    if (best && best.a && (best.score == null || best.score >= KB_MIN_SCORE)) {
+      const plain = shorten(best.a, 42);
+      const better = await rewriteKb(input, hits);
+      return {
+        text: better ? shorten(better, 60) : plain,
+        source: better ? 'kb+model' : 'kb',
+        latency: Date.now() - t0
+      };
+    }
+
+    /* 2) 模型：優先用設定的代理端點，其次本地服務，最後直連 */
+    const cfg = apiCfg();
+    let reply = '';
+    let used = 'none';
+    try {
+      if (cfg.endpoint) {
+        const res = await fetch(cfg.endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode: 'free', childInput: input, history: (o.history || []).slice(-6) })
+        });
+        if (res.ok) {
+          const d = await res.json();
+          reply = String(d.reply || '').trim();
+          if (reply) used = 'proxy';
+        }
+      } else if (!staticMode) {
+        const d = await askModel({ mode: 'free', childInput: input }, 6000);
+        reply = String(d.reply || '').trim();
+        if (reply) used = 'model';
+      } else if (cfg.key && cfg.base) {
+        /* 直連：需要供應商允許瀏覽器跨域，不允許就自動兜底 */
+        const res = await fetch(String(cfg.base).replace(/\/+$/, '') + '/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + cfg.key },
+          body: JSON.stringify({
+            model: cfg.model || 'deepseek-chat',
+            messages: [
+              { role: 'system', content: FREE_SYS },
+              { role: 'user', content: input }
+            ],
+            temperature: 0.4, max_tokens: 120, stream: false
+          })
+        });
+        if (res.ok) {
+          const d = await res.json();
+          const ch = (d.choices && d.choices[0]) || {};
+          reply = String((ch.message && ch.message.content) || '').trim();
+          if (reply) used = 'direct';
+        }
+      }
+    } catch (e) { reply = ''; }
+
+    reply = reply.replace(/^["'“”\s]+|["'“”\s]+$/g, '').replace(/\s*\n+\s*/g, ' ').slice(0, 120);
+    if (reply) return { text: reply, source: used, latency: Date.now() - t0 };
+    return { text: pick(FREE_FALLBACK, 'free_fallback'), source: 'fallback', latency: Date.now() - t0 };
+  }
+
   return {
     classify: classify, createSession: createSession, getScript: getScript,
     nodeOf: nodeOf, reply: reply, summary: summary,
+    freeChat: freeChat, apiCfg: apiCfg, setApiCfg: setApiCfg, PERSONA: PERSONA,
     forceRuleMode: forceRuleMode, setStatic: setStatic, state: state
   };
 })();

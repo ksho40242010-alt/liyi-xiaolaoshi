@@ -55,7 +55,7 @@
 
   function showView(name) {
     currentView = name;
-    ['home', 'cards', 'story', 'draw', 'grow'].forEach(v => {
+    ['home', 'cards', 'story', 'draw', 'grow', 'chat'].forEach(v => {
       const sec = $('view-' + v);
       if (sec) sec.hidden = (v !== name);
     });
@@ -63,6 +63,7 @@
       t.classList.toggle('is-on', t.dataset.view === name);
     });
     if (name === 'cards' && typeof renderDaily === 'function') renderDaily();
+    if (name === 'chat' && typeof initFreeChat === 'function') initFreeChat();
   }
   document.querySelectorAll('#tabs .tab').forEach(t => {
     t.addEventListener('click', () => { J.sfx.tap(); showView(t.dataset.view); });
@@ -505,7 +506,7 @@
     const o = opts || {};
     const wrap = document.createElement('div');
     wrap.className = 'msg ' + role;
-    const who = role === 'child' ? '我' : (role === 'teacher' ? '老師' : '小老師');
+    const who = role === 'child' ? '我' : (role === 'teacher' ? '老師' : (o.who || '小老師'));
     wrap.innerHTML =
       '<div><div class="who">' + who + '</div>' +
       '<div class="bubble"><span class="txt"></span>' +
@@ -522,7 +523,7 @@
 
     const rd = wrap.querySelector('.read');
     if (rd) rd.addEventListener('click', () => { J.sfx.tap(); speak(text); });
-    $('chatLog').appendChild(wrap);
+    (o.box || $('chatLog')).appendChild(wrap);
     wrap.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     return wrap;
   }
@@ -647,6 +648,114 @@
       speakScene(null, true);
     });
   }
+
+  /* ---------------- 自由對話：小禮 ---------------- */
+  const FREE_HINTS = ['我可以一起玩嗎？', '我想借鉛筆用一下', '同學在哭，我可以說什麼？', '我生氣了，怎麼辦？'];
+  const freeHistory = [];
+  let freeInited = false;
+
+  function initFreeChat() {
+    if (freeInited) return;
+    freeInited = true;
+    const log = $('freeChatLog');
+    if (log && !log.children.length) {
+      addMsg('ai', (E.PERSONA && E.PERSONA.intro) || '我是小禮，你有什麼想問的都可以問我。',
+        '', { box: log, who: (E.PERSONA && E.PERSONA.name) || '小禮' });
+    }
+    renderFreeHints();
+    loadApiCfg();
+  }
+
+  function renderFreeHints() {
+    const bar = $('freeHints');
+    if (!bar) return;
+    bar.innerHTML = '';
+    FREE_HINTS.forEach(h => {
+      const b = document.createElement('button');
+      b.className = 'hint-btn';
+      b.type = 'button';
+      b.textContent = h;
+      b.addEventListener('click', () => {
+        $('freeInput').value = h;
+        J.sfx.tap();
+        speak(h);
+        setTimeout(freeSend, 500);
+      });
+      bar.appendChild(b);
+    });
+  }
+
+  async function freeSend() {
+    const input = $('freeInput');
+    const text = (input.value || '').trim();
+    if (!text) return;
+    input.value = '';
+    const log = $('freeChatLog');
+    const who = (E.PERSONA && E.PERSONA.name) || '小禮';
+    addMsg('child', text, '', { box: log });
+    const btn = $('btnFreeSend');
+    const oldLabel = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '小禮想着…';
+    let r;
+    try {
+      r = await E.freeChat(text, { history: freeHistory });
+    } catch (e) {
+      r = { text: '我剛剛沒聽清楚，你再說一次好嗎？', source: 'error' };
+    }
+    addMsg('ai', r.text, '', { box: log, who: who, type: true });
+    speak(r.text);
+    freeHistory.push({ role: 'user', content: text }, { role: 'assistant', content: r.text });
+    if (freeHistory.length > 12) freeHistory.splice(0, freeHistory.length - 12);
+    btn.disabled = false;
+    btn.textContent = oldLabel;
+  }
+
+  if ($('btnFreeSend')) $('btnFreeSend').addEventListener('click', freeSend);
+  if ($('freeInput')) $('freeInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') freeSend(); });
+  if ($('btnFreeMic')) $('btnFreeMic').addEventListener('click', async () => {
+    const btn = $('btnFreeMic');
+    if (!window.Speech || !Speech.supported) {
+      addMsg('sys', '這台裝置不支援語音輸入，用手打也可以。', '', { box: $('freeChatLog') });
+      return;
+    }
+    if (btn.classList.contains('rec')) { Speech.stop(); return; }
+    btn.classList.add('rec');
+    try {
+      const r = await Speech.listenFree({ timeoutMs: 7000, onPartial: t => { if (t) $('freeInput').value = t; } });
+      if (r.ok && r.text) { $('freeInput').value = r.text; freeSend(); return; }
+    } catch (e) { /* ignore */ }
+    btn.classList.remove('rec');
+  });
+
+  /* 連線設定（老師用） */
+  function loadApiCfg() {
+    const c = (E.apiCfg && E.apiCfg()) || {};
+    if ($('apiEndpoint')) $('apiEndpoint').value = c.endpoint || '';
+    if ($('apiBase')) $('apiBase').value = c.base || '';
+    if ($('apiKey')) $('apiKey').value = c.key || '';
+    if ($('apiModel')) $('apiModel').value = c.model || 'deepseek-chat';
+  }
+
+  if ($('btnApiOpen')) $('btnApiOpen').addEventListener('click', () => {
+    const box = $('apiBox');
+    if (!box) return;
+    box.hidden = false;
+    loadApiCfg();
+    box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
+  if ($('btnApiClose')) $('btnApiClose').addEventListener('click', () => { $('apiBox').hidden = true; });
+  if ($('btnApiSave')) $('btnApiSave').addEventListener('click', () => {
+    E.setApiCfg({
+      endpoint: ($('apiEndpoint').value || '').trim(),
+      base: ($('apiBase').value || '').trim(),
+      key: ($('apiKey').value || '').trim(),
+      model: ($('apiModel').value || '').trim() || 'deepseek-chat'
+    });
+    $('apiBox').hidden = true;
+    starPop('已儲存連線設定');
+    J.sfx.good();
+  });
 
   /* 練完的獎勵畫面：孩子看得懂的三顆星 + 兩個選擇，不寫任何評語 */
   function showReward() {

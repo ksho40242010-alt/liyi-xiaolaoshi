@@ -1,6 +1,6 @@
 'use strict';
-/* 本地服务器：静态托管 + /api/chat 代理
-   运行：node server.js   （默认 http://127.0.0.1:7860） */
+/* 本地服務器：靜態託管 + /api/chat 代理
+   運行：node server.js   （默認 http://127.0.0.1:7860） */
 
 const http = require('http');
 const fs = require('fs');
@@ -37,16 +37,16 @@ function loadEnv() {
 }
 loadEnv();
 
-/* 离线知识库（SQLite）首次启动自动建表并导入 data/kb.json */
+/* 離線知識庫（SQLite）首次啓動自動建表並導入 data/kb.json */
 let kbEntries = 0;
 try {
   kbEntries = kb.init();
-  console.log('  KB      ' + kbEntries + ' 条（data/kb.db）');
+  console.log('  KB      ' + kbEntries + ' 條（data/kb.db）');
 } catch (e) {
-  console.warn('  KB      初始化失败：' + e.message);
+  console.warn('  KB      初始化失敗：' + e.message);
 }
 
-/* 简易限流：每 IP 每分钟 40 次 */
+/* 簡易限流：每 IP 每分鐘 40 次 */
 const hits = new Map();
 function rateOk(ip) {
   const now = Date.now();
@@ -82,7 +82,7 @@ function serveStatic(req, res, urlPath) {
     const type = MIME[ext] || 'application/octet-stream';
     const isText = /^(text\/|application\/(javascript|json|manifest))/.test(type);
     const accepts = String(req.headers['accept-encoding'] || '').indexOf('gzip') >= 0;
-    /* sw.js 必须每次核对，否则更新了前端却还跑旧缓存 */
+    /* sw.js 必須每次覈對，否則更新了前端卻還跑舊緩存 */
     const cache = ext === '.html' || rel === '/sw.js' ? 'no-store' : 'public, max-age=300';
 
     if (isText && accepts && st.size > 1024) {
@@ -122,7 +122,7 @@ const server = http.createServer((req, res) => {
       modelConfigured: !!(c.base && c.key),
       model: c.model,
       kbEntries,
-      note: c.base && c.key ? '已配置模型，前端可联网' : '未配置模型，前端自动走规则库'
+      note: c.base && c.key ? '已配置模型，前端可聯網' : '未配置模型，前端自動走規則庫'
     });
   }
 
@@ -166,9 +166,9 @@ const server = http.createServer((req, res) => {
 server.listen(PORT, HOST, () => {
   const c = cfg();
   console.log('');
-  console.log('  齐做礼仪小老师 · 本地预览');
-  console.log('  儿童端  http://' + HOST + ':' + PORT + '/');
-  console.log('  教师端  http://' + HOST + ':' + PORT + '/?role=teacher');
-  console.log('  模型    ' + (c.base && c.key ? c.model + ' (已配置)' : '未配置 → 自动使用规则库'));
+  console.log('  齊做禮儀小老師 · 本地預覽');
+  console.log('  兒童端  http://' + HOST + ':' + PORT + '/');
+  console.log('  教師端  http://' + HOST + ':' + PORT + '/?role=teacher');
+  console.log('  模型    ' + (c.base && c.key ? c.model + ' (已配置)' : '未配置 → 自動使用規則庫'));
   console.log('');
 });

@@ -122,7 +122,7 @@ h1,h2,h3,.brand,.card .nm,.script-card .tt,.modal-sentence,.reward-card h2,
 }
 
 .entry-grid{
-  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px;
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:18px;
   margin-top:34px;
 }
 .entry{
@@ -353,9 +353,9 @@ h1,h2,h3,.brand,.card .nm,.script-card .tt,.modal-sentence,.reward-card h2,
   .entry .e-ico{width:46px; height:46px; border-radius:14px; font-size:1.3em}
   .features{padding:20px; border-radius:22px}
   .features .f-left h2{font-size:1.12em}
-  /* 五個分頁：底部導航改成五格 */
-  .tabs{grid-template-columns:repeat(5,1fr)}
-  .tab{font-size:.72em}
+  /* 六個分頁：底部導航改成六格 */
+  .tabs{grid-template-columns:repeat(6,1fr)}
+  .tab{font-size:.68em}
   .tabs{background:rgba(255,253,248,.95); backdrop-filter:blur(12px) saturate(1.05);
     -webkit-backdrop-filter:blur(12px) saturate(1.05);
     border-top:1px solid rgba(233,227,213,.95); box-shadow:0 -10px 24px rgba(110,96,78,.07)}
@@ -365,7 +365,7 @@ h1,h2,h3,.brand,.card .nm,.script-card .tt,.modal-sentence,.reward-card h2,
   .hero h1{font-size:1.45em}
 }
 @media (max-height: 520px) and (orientation: landscape){
-  .tabs{grid-template-columns:repeat(5,1fr)}
+  .tabs{grid-template-columns:repeat(6,1fr)}
   .hero-art{display:none}
   .hero{grid-template-columns:1fr; padding-top:6px}
 }
@@ -526,8 +526,7 @@ h1,h2,h3,.brand,.card .nm,.script-card .tt,.modal-sentence,.reward-card h2,
 .t-takeover input{border-radius:14px}
 .t-item{border-radius:0 10px 10px 0; background:#FFFDF9; padding:8px 12px}
 
-/* ---------- 手機微調 ---------- */
-@media (max-width:768px){
+/* ---------- 手機微調 ---------- */@media (max-width:768px){
   .card{min-height:0; padding:14px; border-radius:20px}
   .card .ico{width:56px; height:56px; border-radius:16px}
   .card .ico img{width:56px; height:56px; border-radius:16px}
@@ -541,4 +540,27 @@ h1,h2,h3,.brand,.card .nm,.script-card .tt,.modal-sentence,.reward-card h2,
   .stage{padding:16px; border-radius:20px}
   .hint-btn{padding:12px 14px; font-size:.9em}
   .run-goal{font-size:.86em; padding:6px 12px}
+}
+
+
+/* ---------- 自由對話（小禮） ---------- */
+#view-chat .chat{max-width:840px; margin:18px auto}
+#view-chat .hintbar{max-width:840px; margin:0 auto 14px}
+#view-chat .composer{max-width:840px; margin:0 auto}
+#view-chat .fineprint{max-width:840px; margin:10px auto 0}
+#view-chat #btnApiOpen{display:block; margin:16px auto 0}
+#freeChatLog{min-height:180px}
+
+.api-box{
+  max-width:720px; margin:16px auto 0; padding:22px 24px;
+  background:var(--card); border:1px solid var(--line);
+  border-radius:22px; box-shadow:var(--shadow);
+}
+.api-box h3{margin:0 0 6px; font-size:1.04em; color:var(--deep)}
+.api-box .field{margin-top:14px}
+.api-box .t-sum-actions{margin-top:18px}
+
+@media (max-width:768px){
+  #view-chat .chat{margin:12px 0}
+  .api-box{padding:16px; border-radius:18px}
 }
