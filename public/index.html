@@ -3,68 +3,126 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>齐做礼仪小老师</title>
+<title>齊做禮儀小老師</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
-<meta property="og:title" content="齐做礼仪小老师">
-<meta property="og:description" content="为特殊教育需要儿童设计的生活与社交礼仪练习：图卡、情景互动、创意绘画、成长档案。离线可用。">
+<meta property="og:title" content="齊做禮儀小老師">
+<meta property="og:description" content="爲特殊教育需要兒童設計的生活與社交禮儀練習：圖卡、情境互動、創意繪畫、成長檔案。離線可用。">
 <meta property="og:type" content="website">
 <link rel="apple-touch-icon" href="assets/icons/greet.svg">
-<meta name="theme-color" content="#FFC94D">
-<meta name="description" content="为特殊教育需要儿童设计的生活与社交礼仪练习平台：图卡、AI 情景互动、创意绘画。">
+<meta name="theme-color" content="#FAF6EE">
+<meta name="description" content="爲特殊教育需要兒童設計的生活與社交禮儀練習平台：圖卡、AI 情境互動、創意繪畫。">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/skin.css">
 </head>
 <body>
 
 <header class="topbar" id="topbar">
-  <div class="brand"><span class="dot"></span>齐做礼仪小老师</div>
+  <div class="brand"><span class="dot"></span><span class="brand-txt">齊做禮儀小老師<em>生活禮儀輔助學習平台</em></span></div>
   <nav class="tabs" id="tabs">
-    <button class="tab" data-view="cards">生活礼仪图卡</button>
-    <button class="tab" data-view="story">AI 情景互动</button>
-    <button class="tab" data-view="draw">创意绘画</button>
-    <button class="tab" data-view="grow">成长档案</button>
+    <button class="tab is-on" data-view="home">首頁</button>
+    <button class="tab" data-view="cards">圖卡學習</button>
+    <button class="tab" data-view="story">AI 情境互動</button>
+    <button class="tab" data-view="draw">創意繪畫</button>
+    <button class="tab" data-view="grow">成長檔案</button>
   </nav>
   <div class="tools">
-    <span class="badge" id="modeBadge">规则模式</span>
-    <button class="tool" id="btnSound" aria-pressed="true" title="声音开/关">🔊</button>
-    <button class="tool" id="btnMotion" aria-pressed="true" title="动效开/关">✨</button>
-    <button class="tool" id="btnBig" title="放大字号">A+</button>
-    <button class="tool" id="btnRule" title="切换离线/联网">离线</button>
-    <a class="tool" id="btnTeacher" href="?role=teacher" target="_blank" title="打开教师端">教师端</a>
+    <span class="badge" id="modeBadge">規則模式</span>    <button class="tool" id="btnSound" aria-pressed="true" title="聲音開/關">🔊</button>
+    <button class="tool" id="btnMotion" aria-pressed="true" title="動效開/關">✨</button>
+    <button class="tool" id="btnBig" title="放大字號">A+</button>
+    <button class="tool" id="btnRule" title="切換離線/聯網">離線</button>
+    <a class="tool" id="btnTeacher" href="?role=teacher" target="_blank" title="打開教師端">教師端</a>
   </div>
+  <button class="top-cta" data-go="cards">開始學習</button>
 </header>
 
 <main id="childApp">
 
-  <!-- ================= 图卡 ================= -->
+  <!-- ================= 首頁 ================= -->
+  <section class="view" id="view-home">
+    <div class="hero">
+      <div class="hero-txt">
+        <span class="eyebrow">生活禮儀輔助學習平台</span>
+        <h1>一起學習生活禮儀，<br>讓<b>互動更自然</b></h1>
+        <p>運用 AI 與多元互動活動，以簡單、有趣、貼近生活的方式，幫助有特殊教育需要的兒童學習日常禮儀，培養社交自信，融入學校與社區生活。</p>
+        <div class="hero-cta">
+          <button class="primary" data-go="cards">開始學習</button>
+          <button class="ghost" data-go="story">看看情境互動</button>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <img src="assets/hero-art.png" alt="">
+      </div>
+    </div>
+
+    <div class="entry-grid">
+      <button class="entry" data-go="cards">
+        <span class="e-ico">📚</span>
+        <span><h3>生活禮儀圖卡學習</h3><p>看圖學習 · 語音示範 · 日常禮儀</p></span>
+        <span class="e-arrow">→</span>
+      </button>
+      <button class="entry" data-go="story">
+        <span class="e-ico">🎭</span>
+        <span><h3>AI 情境互動</h3><p>進入故事 · 角色互動 · 小挑戰</p></span>
+        <span class="e-arrow">→</span>
+      </button>
+      <button class="entry" data-go="draw">
+        <span class="e-ico">🎨</span>
+        <span><h3>創意繪畫互動區</h3><p>情境範本 · 自由繪畫 · 表達想象</p></span>
+        <span class="e-arrow">→</span>
+      </button>
+    </div>
+
+    <section class="features">
+      <div class="f-left">
+        <h2>適合兒童學習，<br>也支援導師教學</h2>
+      </div>
+      <div class="f-mid">
+        <div class="f-col">
+          <h3>兒童友善</h3>
+          <p>以圖像、語音與互動活動，讓每位兒童都能輕鬆參與、自信學習。</p>
+        </div>
+        <div class="f-col">
+          <h3>導師易用</h3>
+          <p>提供清晰的學習資源與情境活動，方便備課、教學與個別支援。</p>
+        </div>
+      </div>
+      <div class="f-right">
+        <span class="f-label">平台特色</span>
+        <div class="f-pills"><span>單頁操作</span><span>語音提示</span><span>圖像引導</span><span>AI 對話</span></div>
+      </div>
+    </section>
+  </section>
+
+  <!-- ================= 圖卡 ================= -->
   <section class="view" id="view-cards">
     <div class="view-head">
-      <h1>生活与社交礼仪图卡</h1>
-      <p class="sub">点一张卡片，看看这一步该怎么说。按右上角 <b>A+</b> 可以放大字。</p>
+      <h1>生活與社交禮儀圖卡</h1>
+      <p class="sub">點一張卡片，看看這一步該怎麼說。按右上角 <b>A+</b> 可以放大字。</p>
       <div class="chips" id="levelChips">
         <button class="chip is-on" data-level="all">全部</button>
-        <button class="chip" data-level="P0">先学这 8 个</button>
-        <button class="chip" data-level="P1">再学这些</button>
+        <button class="chip" data-level="P0">先學這 8 個</button>
+        <button class="chip" data-level="P1">再學這些</button>
       </div>
       <div class="daily" id="dailyBox"></div>
     </div>
     <div class="card-grid" id="cardGrid"></div>
   </section>
 
-  <!-- ================= 情景互动 ================= -->
+  <!-- ================= 情境互動 ================= -->
   <section class="view" id="view-story" hidden>
     <div class="story-hero" id="storyPicker">
-      <h1>选一个情境，和小明一起练习</h1>
-      <p class="sub">每次练习 2–3 分钟。想不出来的时候，可以点下面的提示卡。</p>
+      <h1>選一個情境，和小明一起練習</h1>
+      <p class="sub">每次練習 2–3 分鐘。想不出來的時候，可以點下面的提示卡。</p>
       <div class="script-grid" id="scriptGrid"></div>
     </div>
 
     <div class="story-run" id="storyRun" hidden>
       <div class="run-head">
-        <button class="ghost" id="btnBackScripts">← 换一个情境</button>
+        <button class="ghost" id="btnBackScripts">← 換一個情境</button>
         <div class="run-goal" id="runGoal"></div>
         <div class="run-progress" id="runProgress"></div>
-        <button class="ghost" id="btnRestartRun" title="从第一个环节重新开始">↻ 重来</button>
+        <button class="ghost" id="btnRestartRun" title="從第一個環節重新開始">↻ 重來</button>
       </div>
       <div class="prog" id="progBar" aria-hidden="true"><i></i></div>
 
@@ -73,25 +131,25 @@
         <div class="stage-who"><span class="avatar">👦</span><span class="avatar ai">🧑‍🏫</span></div>
       </div>
 
-      <div class="chat" id="chatLog" role="log" aria-live="polite" aria-label="对话记录"></div>
+      <div class="chat" id="chatLog" role="log" aria-live="polite" aria-label="對話記錄"></div>
 
       <div class="hintbar" id="hintBar"></div>
 
       <div class="composer" id="composer">
         <input id="childInput" type="text" autocomplete="off"
-               placeholder="点上面的卡片照着说，或者自己说一句" aria-label="孩子要说的话">
-        <button class="mic" id="btnMic" type="button" title="用说的来问" aria-label="语音输入">🎤</button>
-        <button class="primary" id="btnSend">说这句</button>
+               placeholder="點上面的卡片照着說，或者自己說一句" aria-label="孩子要說的話">
+        <button class="mic" id="btnMic" type="button" title="用說的來問" aria-label="語音輸入">🎤</button>
+        <button class="primary" id="btnSend">說這句</button>
       </div>
-      <p class="fineprint">说完可以按 🔈 听一遍。小老师只在生活礼仪的范围内回答。</p>
+      <p class="fineprint">說完可以按 🔈 聽一遍。小老師只在生活禮儀的範圍內回答。</p>
     </div>
   </section>
 
-  <!-- ================= 绘画 ================= -->
+  <!-- ================= 繪畫 ================= -->
   <section class="view" id="view-draw" hidden>
     <div class="view-head">
-      <h1>画一画，说一说</h1>
-      <p class="sub">先画下你看到的画面，再选三个标签，让小老师问你一个问题。</p>
+      <h1>畫一畫，說一說</h1>
+      <p class="sub">先畫下你看到的畫面，再選三個標籤，讓小老師問你一個問題。</p>
       <div class="chips" id="drawSceneChips"></div>
     </div>
 
@@ -106,134 +164,134 @@
             <button class="pen" data-color="#E0A800" style="--c:#E0A800"></button>
           </div>
           <div class="tool-group">
-            <button class="tool-btn is-on" id="btnBrush">✏️ 画笔</button>
+            <button class="tool-btn is-on" id="btnBrush">✏️ 畫筆</button>
             <button class="tool-btn" id="btnEraser">🧽 橡皮</button>
-            <button class="tool-btn" id="btnUndo">↩️ 撤销</button>
+            <button class="tool-btn" id="btnUndo">↩️ 撤銷</button>
             <button class="tool-btn" id="btnClear">🗑 清空</button>
           </div>
           <div class="tool-group" id="stickerBar"></div>
         </div>
         <div class="canvas-holder">
           <canvas id="pad" width="1000" height="620"></canvas>
-          <div class="canvas-tip" id="canvasTip">用手指或鼠标在白色区域画</div>
+          <div class="canvas-tip" id="canvasTip">用手指或鼠標在白色區域畫</div>
         </div>
       </div>
 
       <aside class="draw-side">
-        <h2 id="drawTitle">图书馆</h2>
+        <h2 id="drawTitle">圖書館</h2>
         <p class="draw-conflict" id="drawConflict"></p>
         <div class="tag-pick">
-          <p class="tag-title">选 3 个你画进去的东西</p>
+          <p class="tag-title">選 3 個你畫進去的東西</p>
           <div class="tags" id="tagList"></div>
         </div>
-        <button class="primary wide" id="btnAsk" disabled>问问小老师</button>
+        <button class="primary wide" id="btnAsk" disabled>問問小老師</button>
         <div class="ask-result" id="askResult" hidden></div>
         <div class="drill" id="drillBox" hidden>
-          <p class="drill-title">跟老师读一遍</p>
+          <p class="drill-title">跟老師讀一遍</p>
           <p class="drill-sentence" id="drillSentence"></p>
-          <button class="primary wide" id="btnDrill">🎤 我来说一遍</button>
+          <button class="primary wide" id="btnDrill">🎤 我來說一遍</button>
           <p class="drill-out" id="drillOut"></p>
         </div>
-        <button class="ghost wide" id="btnExport">导出图片 (PNG)</button>
+        <button class="ghost wide" id="btnExport">導出圖片 (PNG)</button>
       </aside>
     </div>
   </section>
 
-  <!-- ================= 成长档案 ================= -->
+  <!-- ================= 成長檔案 ================= -->
   <section class="view" id="view-grow" hidden>
     <div class="view-head">
-      <h1>成长档案 · 越用越懂他</h1>
-      <p class="sub">填一次基本情况，每天记一条 30 秒的观察，下周的安排会自己变。所有记录只保存在这台设备上。</p>
-      <p class="disclaim">这是教学记录与安排建议，不是医学或心理评估。若孩子持续情绪困扰，请寻求专业人士协助。</p>
+      <h1>成長檔案 · 越用越懂他</h1>
+      <p class="sub">填一次基本情況，每天記一條 30 秒的觀察，下週的安排會自己變。所有記錄只保存在這台設備上。</p>
+      <p class="disclaim">這是教學記錄與安排建議，不是醫學或心理評估。若孩子持續情緒困擾，請尋求專業人士協助。</p>
     </div>
 
     <div class="grow-grid">
       <div class="panel">
-        <h2>1 基本情况</h2>
-        <p class="panel-note">不用填姓名，也不做测评，只是让安排更贴合。</p>
+        <h2>1 基本情況</h2>
+        <p class="panel-note">不用填姓名，也不做測評，只是讓安排更貼合。</p>
 
-        <label class="field">年龄
+        <label class="field">年齡
           <select id="pfAge">
-            <option value="6-8">6–8 岁</option>
-            <option value="9-11">9–11 岁</option>
-            <option value="12-15">12–15 岁</option>
+            <option value="6-8">6–8 歲</option>
+            <option value="9-11">9–11 歲</option>
+            <option value="12-15">12–15 歲</option>
           </select>
         </label>
 
-        <label class="field">主要怎么表达
+        <label class="field">主要怎麼表達
           <select id="pfComm">
-            <option value="speak">口语为主</option>
-            <option value="picture">看图卡指认</option>
-            <option value="aac">沟通板 / 辅助沟通</option>
-            <option value="mixed">混合，看情况</option>
+            <option value="speak">口語爲主</option>
+            <option value="picture">看圖卡指認</option>
+            <option value="aac">溝通板 / 輔助溝通</option>
+            <option value="mixed">混合，看情況</option>
           </select>
         </label>
 
         <div class="field">
-          <span class="field-label">喜欢的东西（最多 3 个）</span>
+          <span class="field-label">喜歡的東西（最多 3 個）</span>
           <div class="chips" id="pfInterests"></div>
         </div>
 
         <div class="field">
-          <span class="field-label">容易让他紧张的（可多选）</span>
+          <span class="field-label">容易讓他緊張的（可多選）</span>
           <div class="chips" id="pfSens"></div>
         </div>
 
         <div class="field">
-          <span class="field-label">先练哪几个（最多 3 个）</span>
+          <span class="field-label">先練哪幾個（最多 3 個）</span>
           <div class="chips" id="pfGoals"></div>
         </div>
 
-        <label class="field">单次时长
+        <label class="field">單次時長
           <select id="pfLen">
-            <option value="5">5 分钟</option>
-            <option value="10">10 分钟</option>
-            <option value="15">15 分钟</option>
+            <option value="5">5 分鐘</option>
+            <option value="10">10 分鐘</option>
+            <option value="15">15 分鐘</option>
           </select>
         </label>
 
-        <button class="primary wide" id="btnSaveProfile">保存并生成一周计划</button>
+        <button class="primary wide" id="btnSaveProfile">保存並生成一週計劃</button>
       </div>
 
       <div class="panel">
-        <h2>2 这周怎么安排</h2>
+        <h2>2 這周怎麼安排</h2>
         <div class="plan-list" id="planList">
-          <div class="t-empty">先在左边保存基本情况，这里会生成五天计划。</div>
+          <div class="t-empty">先在左邊保存基本情況，這裡會生成五天計劃。</div>
         </div>
       </div>
 
       <div class="panel">
-        <h2>3 今天记一条</h2>
-        <label class="field">练的是
+        <h2>3 今天記一條</h2>
+        <label class="field">練的是
           <select id="jrTopic"></select>
         </label>
-        <label class="field">完成情况
+        <label class="field">完成情況
           <select id="jrSupport">
-            <option value="3">独立完成</option>
-            <option value="2" selected>提示后完成</option>
-            <option value="1">需要较多支持</option>
+            <option value="3">獨立完成</option>
+            <option value="2" selected>提示後完成</option>
+            <option value="1">需要較多支持</option>
           </select>
         </label>
-        <label class="field">情绪
+        <label class="field">情緒
           <select id="jrMood">
-            <option value="3">放松</option>
+            <option value="3">放鬆</option>
             <option value="2" selected>一般</option>
-            <option value="1">紧张</option>
+            <option value="1">緊張</option>
           </select>
         </label>
-        <label class="field">一句话备注（可不填）
-          <input id="jrNote" maxlength="80" placeholder="例如：今天主动说了「我可以一起玩吗」">
+        <label class="field">一句話備註（可不填）
+          <input id="jrNote" maxlength="80" placeholder="例如：今天主動說了「我可以一起玩嗎」">
         </label>
-        <button class="primary wide" id="btnAddJournal">记下来</button>
+        <button class="primary wide" id="btnAddJournal">記下來</button>
         <div class="journal-list" id="journalList"></div>
       </div>
 
       <div class="panel">
-        <h2>4 这一周</h2>
+        <h2>4 這一週</h2>
         <div class="report-box" id="reportBox"></div>
         <div class="t-rec-actions">
-          <button class="ghost" id="btnExportGrow">导出档案</button>
-          <button class="ghost" id="btnPrintGrow">打印周报</button>
+          <button class="ghost" id="btnExportGrow">導出檔案</button>
+          <button class="ghost" id="btnPrintGrow">打印週報</button>
           <button class="ghost" id="btnResetGrow">清空</button>
         </div>
       </div>
@@ -241,59 +299,59 @@
   </section>
 </main>
 
-<!-- ================= 教师端 ================= -->
+<!-- ================= 教師端 ================= -->
 <main id="teacherApp" hidden>
   <div class="t-head">
-    <h1>教师端</h1>
-    <div class="t-note" id="tConn">等待儿童端连接…</div>
+    <h1>教師端</h1>
+    <div class="t-note" id="tConn">等待兒童端連接…</div>
   </div>
   <div class="t-grid">
     <section class="t-col">
-      <h2>1 选择剧本</h2>
+      <h2>1 選擇劇本</h2>
       <div class="t-scripts" id="tScripts"></div>
     </section>
     <section class="t-col">
-      <h2>2 课堂画面</h2>
+      <h2>2 課堂畫面</h2>
       <div class="t-mirror" id="tMirror">
-        <div class="t-empty">儿童端开始后，这里会显示当前场景。</div>
+        <div class="t-empty">兒童端開始後，這裡會顯示當前場景。</div>
       </div>
       <div class="t-controls">
-        <button class="primary" id="tPause">暂停</button>
-        <button class="ghost" id="tResume">继续</button>
-        <button class="ghost" id="tReset">重新开始</button>
+        <button class="primary" id="tPause">暫停</button>
+        <button class="ghost" id="tResume">繼續</button>
+        <button class="ghost" id="tReset">重新開始</button>
       </div>
       <div class="t-takeover">
-        <input id="tInput" type="text" placeholder="接管：以角色身份直接说一句">
-        <button class="primary" id="tSend">发送</button>
+        <input id="tInput" type="text" placeholder="接管：以角色身份直接說一句">
+        <button class="primary" id="tSend">發送</button>
       </div>
     </section>
     <section class="t-col">
-      <h2>3 对话时间线</h2>
+      <h2>3 對話時間線</h2>
       <div class="t-timeline" id="tTimeline">
-        <div class="t-empty">还没有对话。</div>
+        <div class="t-empty">還沒有對話。</div>
       </div>
-      <h2>4 课后小结</h2>
+      <h2>4 課後小結</h2>
       <div class="t-summary" id="tSummary">
-        <div class="t-empty">课程结束后自动生成。</div>
+        <div class="t-empty">課程結束後自動生成。</div>
       </div>
       <div class="t-sum-actions">
-        <button class="ghost" id="tCopySummary">复制小结</button>
+        <button class="ghost" id="tCopySummary">複製小結</button>
       </div>
-      <h2>5 学习记录</h2>
+      <h2>5 學習記錄</h2>
       <div class="t-stats" id="tStats"></div>
       <div class="t-records" id="tRecords">
-        <div class="t-empty">还没有记录。完成一次练习后会自动保存。</div>
+        <div class="t-empty">還沒有記錄。完成一次練習後會自動保存。</div>
       </div>
       <div class="t-rec-actions">
-        <button class="ghost" id="tCsv">导出 CSV</button>
-        <button class="ghost" id="tJson">导出 JSON</button>
-        <button class="ghost" id="tClear">清空记录</button>
+        <button class="ghost" id="tCsv">導出 CSV</button>
+        <button class="ghost" id="tJson">導出 JSON</button>
+        <button class="ghost" id="tClear">清空記錄</button>
       </div>
     </section>
   </div>
 </main>
 
-<!-- 图卡详情 -->
+<!-- 圖卡詳情 -->
 <div class="modal" id="modal" hidden>
   <div class="modal-card">
     <button class="modal-close" id="modalClose">✕</button>
@@ -303,28 +361,28 @@
     <p class="modal-why" id="mWhy"></p>
     <h3>分三步做</h3>
     <ol class="steps" id="mSteps"></ol>
-    <h3>可以这样说</h3>
+    <h3>可以這樣說</h3>
     <div class="hint-chips" id="mHints"></div>
     <div class="pron-target" id="mMarks" aria-live="polite"></div>
     <div class="speak-row">
-      <button class="primary" id="mSpeak">🎤 我来说一遍</button>
-      <button class="ghost" id="mSlow">🐢 慢一点</button>
+      <button class="primary" id="mSpeak">🎤 我來說一遍</button>
+      <button class="ghost" id="mSlow">🐢 慢一點</button>
       <span class="speak-out" id="mSpeakOut"></span>
     </div>
     <button class="ghost wide" id="mDone">我做到了 ✓</button>
   </div>
 </div>
 
-<!-- 首次使用引导 -->
+<!-- 首次使用引導 -->
 <div class="onboard" id="onboard" hidden>
   <div class="onboard-card">
-    <h2>怎么用这个平台</h2>
+    <h2>怎麼用這個平台</h2>
     <ol class="onboard-steps">
-      <li><b>老师先选一个情境</b><span>右上角「教师端」另开一个窗口，选剧本、看对话、随时暂停或接管。</span></li>
-      <li><b>孩子说一句话</b><span>可以点提示卡照着说，也可以自己说。小老师只在礼仪范围内回答。</span></li>
-      <li><b>练完看小结</b><span>自动生成「完成几个环节、用了几次提示、下次复习什么」，可导出记录。</span></li>
+      <li><b>老師先選一個情境</b><span>右上角「教師端」另開一個窗口，選劇本、看對話、隨時暫停或接管。</span></li>
+      <li><b>孩子說一句話</b><span>可以點提示卡照着說，也可以自己說。小老師只在禮儀範圍內回答。</span></li>
+      <li><b>練完看小結</b><span>自動生成「完成幾個環節、用了幾次提示、下次複習什麼」，可導出記錄。</span></li>
     </ol>
-    <button class="primary wide" id="onboardOk">知道了，开始</button>
+    <button class="primary wide" id="onboardOk">知道了，開始</button>
   </div>
 </div>
 
@@ -343,7 +401,7 @@
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').catch(function () { /* 离线缓存失败不影响使用 */ });
+      navigator.serviceWorker.register('sw.js').catch(function () { /* 離線緩存失敗不影響使用 */ });
     });
   }
 </script>

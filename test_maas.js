@@ -1,6 +1,6 @@
 'use strict';
-/* 端到端验证华为云链路：本地起一个「假的 MaaS」，把 /api/chat 打穿一遍
-   不需要真实 API Key，验证的是代理、key 隔离、内容过滤、超时降级这几段代码。
+/* 端到端驗證華爲雲鏈路：本地起一個「假的 MaaS」，把 /api/chat 打穿一遍
+   不需要真實 API Key，驗證的是代理、key 隔離、內容過濾、超時降級這幾段代碼。
    用法：node test_maas.js */
 
 const http = require('http');
@@ -27,7 +27,7 @@ const mock = http.createServer((req, res) => {
     } catch (e) {}
     const payload = {
       model: 'mock-deepseek-v3',
-      choices: [{ message: { content: '好呀，你想不想一起来踢球呢？' } }],
+      choices: [{ message: { content: '好呀，你想不想一起來踢球呢？' } }],
       usage: { total_tokens: 88 }
     };
     const out = JSON.stringify(payload);
@@ -79,7 +79,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     else { fail++; console.log('  FAIL ' + name + (extra ? ' | ' + extra : '')); }
   };
 
-  // 1. 健康检查
+  // 1. 健康檢查
   const health = await new Promise((res, rej) => {
     http.get('http://127.0.0.1:' + APP_PORT + '/api/health', (r) => {
       let b = ''; r.on('data', c => b += c); r.on('end', () => res(JSON.parse(b)));
@@ -87,25 +87,25 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   });
   ok(health.modelConfigured === true, 'health reports model configured', JSON.stringify(health));
 
-  // 2. 正常请求打通代理
+  // 2. 正常請求打通代理
   const r1 = await post(APP_PORT, {
-    scene: '操场边，几个小朋友在踢球', goal: '学会先询问再加入',
-    childInput: '我可以一起玩吗', intent: 'request', gated: true
+    scene: '操場邊，幾個小朋友在踢球', goal: '學會先詢問再加入',
+    childInput: '我可以一起玩嗎', intent: 'request', gated: true
   });
   ok(r1.reply && r1.reply.indexOf('踢球') >= 0, 'proxy returns model text', r1.reply);
   ok(r1.model === 'mock-deepseek-v3', 'model name passthrough', r1.model);
   ok(lastAuth.indexOf('test-key-not-real') >= 0, 'key forwarded server-side only');
   ok(lastModel === 'mock-deepseek-v3', 'model param used', lastModel);
-  ok(lastSystem.indexOf('40 字以内') >= 0 && lastSystem.indexOf('操场边') >= 0,
+  ok(lastSystem.indexOf('40 字以內') >= 0 && lastSystem.indexOf('操場邊') >= 0,
     'system prompt assembled with scene + rules');
 
-  // 3. 不当内容在服务端就被拦（不进模型）
+  // 3. 不當內容在服務端就被攔（不進模型）
   lastSystem = '';
   const r2 = await post(APP_PORT, { scene: 'x', goal: 'y', childInput: '打死你' });
   ok(r2.reason === 'blocked' && r2.reply, 'server-side blocklist rejects before model', JSON.stringify(r2));
   ok(lastSystem === '', 'model was NOT called for blocked input');
 
-  // 4. 空输入不浪费额度
+  // 4. 空輸入不浪費額度
   const r3 = await post(APP_PORT, { scene: 'x', goal: 'y', childInput: '' });
   ok(r3.reason === 'empty-input', 'empty input short-circuits', JSON.stringify(r3));
 

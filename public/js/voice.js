@@ -1,6 +1,6 @@
-/* 声音层：朗读（系统 TTS，离线可用）+ 自动朗读开关
-   不加载任何音频文件；用系统自带的中文语音，没网也能读。
-   与 Joy 的音效开关联动：关掉声音就一起安静。 */
+/* 聲音層：朗讀（系統 TTS，離線可用）+ 自動朗讀開關
+   不加載任何音頻文件；用系統自帶的中文語音，沒網也能讀。
+   與 Joy 的音效開關聯動：關掉聲音就一起安靜。 */
 
 window.Voice = (function () {
   const KEY = 'liyi.voice.v1';
@@ -10,7 +10,7 @@ window.Voice = (function () {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw !== null) enabled = raw === '1';
-  } catch (e) { /* 隐私模式忽略 */ }
+  } catch (e) { /* 隱私模式忽略 */ }
 
   let voice = null;
   let unlocked = false;
@@ -35,7 +35,7 @@ window.Voice = (function () {
   if (supported) {
     pickVoice();
     speechSynthesis.onvoiceschanged = pickVoice;
-    /* iOS/Chrome 需要一次用户手势后才能出声：第一次点屏幕时预热 */
+    /* iOS/Chrome 需要一次用戶手勢後才能出聲：第一次點屏幕時預熱 */
     const unlock = () => {
       if (unlocked) return;
       unlocked = true;

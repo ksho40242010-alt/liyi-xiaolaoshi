@@ -1,0 +1,252 @@
+/* =========================================================
+   繪本暖綠皮膚 v1（2026-11-27）
+   只換視覺：色板 / 圓角 / 陰影 / 字體 / 質感
+   不改任何佈局與功能；載入順序在 app.css 之後
+   色板取自參考圖：奶油紙白 + 鼠尾草綠 + 暖米 + 赭棕文字
+   ========================================================= */
+
+:root{
+  --bg:#FAF6EE;
+  --bar:rgba(252,248,241,.86);
+  --ink:#3E3A33;
+  --muted:#7C7365;
+  --line:#E7DCCB;
+  --card:#FFFCF6;
+  --accent:#A9C4A0;
+  --accent-2:#7E9E76;
+  --accent-ink:#2F3D2A;
+  --blue:#6F8E86;
+  --blue-soft:#EAF1E9;
+  --warn:#F7E9D2;
+  --radius:22px;
+  --shadow:0 1px 2px rgba(96,74,52,.04), 0 10px 26px rgba(96,74,52,.07);
+  --shadow-lift:0 2px 6px rgba(96,74,52,.06), 0 18px 38px rgba(96,74,52,.12);
+  /* 皮膚專用 */
+  --cream-2:#EFF3E6;
+  --cream-line:#CFDCC6;
+  --blush:#FBEDE5;
+  --blush-line:#EBD3C6;
+  --mint:#EDF3EA;
+  --mint-line:#CFDEC8;
+  --sand:#FBF3E4;
+  --sand-line:#EBD9BE;
+  --deep:#2F3D2A;
+}
+
+/* ---------- 紙感底色 ---------- */
+body{
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(1200px 620px at 12% -12%, #F3F8EC 0%, rgba(243,248,236,0) 62%),
+    radial-gradient(1000px 520px at 104% -6%, #FCEFE6 0%, rgba(252,239,230,0) 58%),
+    radial-gradient(900px 700px at 50% 118%, #F4F7EE 0%, rgba(244,247,238,0) 60%);
+  background-attachment:fixed;
+  color:var(--ink);
+  line-height:1.65;
+}
+
+/* 標題用更圓潤的字面 */
+h1,h2,.brand,.card .nm,.script-card .tt,.modal-sentence,.reward-card h2,
+.panel h2,.plan-day .tt,.daily-title{
+  font-family:"Yuanti SC","YouYuan","HYQiHei","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  letter-spacing:.01em;
+}
+h1{font-weight:700}
+
+/* ---------- 頂欄 ---------- */
+.topbar{
+  background:var(--bar);
+  border-bottom:1px solid rgba(231,220,203,.9);
+  backdrop-filter:blur(12px) saturate(1.08);
+  -webkit-backdrop-filter:blur(12px) saturate(1.08);
+}
+.brand{letter-spacing:.02em}
+.brand .dot{
+  background:linear-gradient(140deg,#B9D2AF,#7E9E76);
+  box-shadow:0 0 0 4px rgba(169,196,160,.22);
+}
+.tab{border-radius:999px; color:var(--muted)}
+.tab:hover{color:var(--ink); background:rgba(255,252,246,.7)}
+.tab.is-on{
+  background:var(--card); color:var(--deep);
+  border-color:var(--cream-line);
+  box-shadow:0 1px 2px rgba(96,74,52,.05), 0 6px 16px rgba(96,74,52,.07);
+}
+.tool{
+  border-radius:14px; border-color:var(--line); background:var(--card);
+  color:var(--ink);
+  box-shadow:0 1px 0 rgba(96,74,52,.03);
+}
+.tool:hover{border-color:var(--accent-2); background:#FFFEFA}
+.badge{background:var(--blue-soft); color:#4E6E66}
+.badge.model{background:#E7F1E2; color:#3E6B3E}
+
+/* ---------- 圖卡 ---------- */
+.card{
+  border-color:var(--line); background:var(--card);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+}
+.card:hover{
+  transform:translateY(-3px);
+  border-color:var(--cream-line);
+  box-shadow:var(--shadow-lift);
+}
+.card .ico img{
+  border-radius:18px;
+  box-shadow:0 6px 14px rgba(96,74,52,.10);
+}
+.card .nm{color:var(--deep)}
+.card .sen{color:var(--muted)}
+.card .lvl{background:var(--mint); color:#4E6E66}
+.card .lvl.p1{background:#F3EDF3; color:#7A5F7D}
+
+.script-card{
+  border-color:var(--line); background:var(--card); border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+}
+.script-card:hover{transform:translateY(-2px); border-color:var(--cream-line); box-shadow:var(--shadow-lift)}
+.script-card .mt{color:#5E7F76}
+
+/* ---------- 按鈕 / 標籤 ---------- */
+.primary{
+  border-radius:16px;
+  background:linear-gradient(180deg,#B4CDA9,#96B78C);
+  color:#26331F;
+  box-shadow:0 3px 0 #7E9E76, 0 8px 18px rgba(126,158,118,.22);
+  border:none;
+}
+.primary:hover{background:linear-gradient(180deg,#BED6B4,#9FC094)}
+.primary:active{transform:translateY(1px); box-shadow:0 2px 0 #7E9E76}
+.primary:disabled{
+  background:#EFEAE0; color:#A9A196; box-shadow:none;
+}
+.ghost,.chip,.tool-btn,.tag,.sticker,.mic,.modal-close{
+  border-color:var(--line); background:var(--card); color:var(--ink);
+}
+.ghost{border-radius:16px}
+.ghost:hover{border-color:var(--accent-2); color:var(--deep); background:#FFFEFA}
+.chip.is-on,.tag.is-on,.tool-btn.is-on,.sticker.is-on,.t-sc.is-on{
+  border-color:var(--cream-line); background:var(--cream-2); color:var(--deep); font-weight:600;
+}
+
+/* ---------- 情景互動 ---------- */
+.stage{
+  background:linear-gradient(165deg,#FFFDF8 0%,#F4F8EF 100%);
+  border-color:var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow);
+}
+.avatar{background:#F6E9DC}
+.avatar.ai{background:var(--mint)}
+
+.msg .bubble{border-radius:18px; box-shadow:0 2px 10px rgba(96,74,52,.06)}
+.msg.child .bubble{background:var(--blush); border-color:var(--blush-line)}
+.msg.teacher .bubble{background:var(--mint); border-color:var(--mint-line)}
+.msg.sys .bubble{background:var(--sand); border-color:var(--sand-line); color:#6B5220}
+.msg.ai .bubble::after{border-right-color:var(--line)}
+.msg .bubble .read{color:var(--muted)}
+.meta{color:#A79C8C}
+
+.hint-btn{
+  border-radius:16px; border-color:var(--sand-line); border-style:dashed;
+  background:var(--sand); color:#5E4B22;
+}
+.hint-btn:hover{border-color:var(--accent-2); border-style:solid; background:#FDF6E7}
+.composer input{
+  border-radius:16px; border-color:var(--line); background:var(--card); color:var(--ink);
+}
+.composer input:focus{outline:3px solid rgba(169,196,160,.38); border-color:var(--accent-2)}
+.mic{border-radius:50%}
+.mic:hover{border-color:var(--accent-2)}
+.composer.is-paused input{background:#F2EEE4}
+
+/* ---------- 繪畫 ---------- */
+.draw-main,.draw-side,.panel,.t-col,.daily,.modal-card,.onboard-card,.reward-card{
+  background:var(--card); border-color:var(--line); box-shadow:var(--shadow);
+}
+.canvas-holder{background:#FBF8F1; border-color:var(--line)}
+#pad{background:#FFFDF8}
+.canvas-tip{color:#B0A695}
+.ask-result{background:var(--sand); border-color:var(--sand-line); color:#5E4B22; border-radius:16px}
+.drill{background:#F2F7EF; border-color:var(--mint-line); border-radius:16px}
+
+/* ---------- 彈窗 ---------- */
+.modal{background:rgba(62,58,51,.34); backdrop-filter:blur(2px)}
+.modal-card{border-radius:26px; box-shadow:0 26px 64px rgba(62,58,51,.22)}
+.modal-icon img{border-radius:24px}
+.hint-chip,.hint-chips .hint-chip{
+  background:var(--sand); border:1px solid var(--sand-line); color:#5E4B22; border-radius:999px;
+}
+
+/* ---------- 進度 / 星星 / 任務 ---------- */
+.prog{background:#EDE5D6}
+.prog i{background:linear-gradient(90deg,#BBD3B0,#7E9E76)}
+.daily-stars{
+  color:#7A5A1E; background:var(--sand); border-color:var(--sand-line);
+}
+.daily-item{background:#FFFDF8; border-color:var(--line); border-radius:14px}
+.daily-item.done{background:#EFF6EA; border-color:#CBDEC2}
+.daily-item.done .ck{color:#4C7A45}
+.badge-item{background:#FFFDF8; border-color:var(--line); color:var(--muted)}
+.badge-item.got{background:var(--cream-2); border-color:var(--cream-line); color:var(--deep)}
+
+.reward{background:rgba(62,58,51,.34)}
+.reward-card{
+  border-radius:28px; box-shadow:0 26px 64px rgba(62,58,51,.24);
+  background:
+    radial-gradient(circle at 50% -20%, #F5FAF0 0%, rgba(245,250,240,0) 70%),
+    var(--card);
+  outline:2px dashed rgba(126,158,118,.35); outline-offset:-12px;
+}
+.reward-card .stars{color:#C89B3C}
+
+/* ---------- 成長 / 教師端 ---------- */
+.plan-day{background:#FFFDF8; border-color:var(--line); border-radius:16px}
+.plan-day .d{background:#7E9E76; color:#fff}
+.plan-day .why{color:#5B5550}
+.t-mirror{background:linear-gradient(165deg,#FFFDF8,#F4F8EF); border-color:var(--line)}
+.t-item.child{border-color:#EBD3C6}
+.t-item.ai{border-color:#CFDEC8}
+.t-item .f{color:#96631D}
+.t-sc.is-on{border-color:var(--cream-line); background:var(--cream-2)}
+.t-stats .stat,.report-kpi .k{background:#F2F7EF; border-color:var(--mint-line); color:var(--muted)}
+.t-stats .stat b,.report-kpi .k b{color:var(--deep)}
+.t-rec{border-left-color:#CFDEC8}
+.jr{border-left-color:#CFDEC8}
+.jr .tag{background:var(--mint); color:#4E6E66}
+.jr .tag.s3{background:#E7F1E2; color:#3E6B3E}
+.jr .tag.s1{background:var(--sand); color:#7A5A1E}
+.report-box .trend i{background:#DCD3C2}
+.report-box .trend i.up{background:#9CBD92}
+.disclaim{background:#FCF4E4; border-color:var(--sand-line); color:#6B5220}
+.t-empty{color:#B0A695}
+.fineprint,.sub,.panel-note{color:var(--muted)}
+.is-hint{box-shadow:0 0 0 0 rgba(169,196,160,0)}
+.hint-btn.is-hint,.chip.is-hint,.primary.is-hint{border-color:var(--accent-2)}
+
+/* 專注光暈改成綠色 */
+@keyframes breatheSage{
+  0%,100%{box-shadow:0 0 0 0 rgba(126,158,118,.45)}
+  50%{box-shadow:0 0 0 12px rgba(126,158,118,0)}
+}
+.is-hint{animation:breatheSage 1.5s ease-in-out 2 !important}
+
+/* ---------- 手機底部導航也跟着換色 ---------- */
+@media (max-width: 768px){
+  .tabs{
+    background:rgba(252,248,241,.94);
+    backdrop-filter:blur(12px) saturate(1.05);
+    -webkit-backdrop-filter:blur(12px) saturate(1.05);
+    border-top:1px solid rgba(231,220,203,.95);
+    box-shadow:0 -10px 24px rgba(96,74,52,.07);
+  }
+  .tab.is-on{background:var(--cream-2); border-color:var(--cream-line); color:var(--deep)}
+}
+
+/* ---------- 打印：保持清爽 ---------- */
+@media print{
+  body{background:#fff}
+  .card{border-color:#ddd; box-shadow:none}
+}

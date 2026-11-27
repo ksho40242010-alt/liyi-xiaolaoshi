@@ -13,3 +13,8 @@ shots/
 tools/kb_out.txt
 tools/api_out.txt
 *.zip
+.chrome-prof-*/
+.chrome-profile-skin*/
+.chrome-prof-*/
+測試報告.md
+測試結果.csv

@@ -1,0 +1,68 @@
+/* 變體 C：手作剪紙 / 手繪描邊（在 A 的暖綠底上加強輪廓與紙感）
+   載入於 skin-picturebook.css 之後 */
+
+:root{
+  --radius:18px;
+  --ink:#43392F;
+  --muted:#7B6F5F;
+  --line:#D8C9B2;
+  --paper-ink:#4E4438;
+  --hard:4px 4px 0 rgba(78,68,56,.16);
+}
+
+body{
+  background-color:#FAF4E8;
+  background-image:
+    radial-gradient(rgba(120,100,70,.055) 1px, transparent 1.2px),
+    radial-gradient(1000px 560px at 10% -10%, #F4F8EC 0%, rgba(244,248,236,0) 60%),
+    radial-gradient(820px 480px at 102% 0%, #FBEFE2 0%, rgba(251,239,226,0) 58%);
+  background-size:7px 7px, auto, auto;
+}
+
+h1::after{
+  content:""; display:block; width:56px; height:6px; margin-top:8px; border-radius:6px;
+  background:#E7C48B; opacity:.9;
+}
+.brand .dot{
+  background:#8FAE86; border:2px solid var(--paper-ink);
+  box-shadow:2px 2px 0 rgba(78,68,56,.2);
+}
+
+.card,.script-card,.panel,.daily,.draw-main,.draw-side,.t-col,
+.modal-card,.onboard-card,.reward-card,.stage,.t-mirror,.plan-day{
+  border:2px solid var(--paper-ink);
+  box-shadow:var(--hard);
+  background:#FFFDF6;
+}
+.card:hover,.script-card:hover{transform:translate(-2px,-2px); box-shadow:6px 6px 0 rgba(78,68,56,.18)}
+.card .ico img{border-radius:14px; border:2px solid var(--paper-ink); box-shadow:none}
+
+.primary{
+  border:2px solid var(--paper-ink); border-radius:14px;
+  background:#B4CDA9; color:#2E3626;
+  box-shadow:3px 3px 0 var(--paper-ink);
+}
+.primary:hover{background:#C0D7B5}
+.primary:active{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--paper-ink)}
+.ghost,.chip,.tool,.tab,.tag,.tool-btn,.sticker,.mic,.modal-close,.hint-btn{
+  border:2px solid var(--paper-ink); color:var(--ink); background:#FFFDF6;
+}
+.tab{border-color:transparent}
+.tab.is-on{background:#FFFDF6; border-color:var(--paper-ink); box-shadow:2px 2px 0 rgba(78,68,56,.18)}
+.chip.is-on,.tag.is-on,.tool-btn.is-on,.sticker.is-on,.t-sc.is-on{
+  background:#E7EFD9; border-color:var(--paper-ink);
+}
+.msg .bubble{border:2px solid var(--paper-ink); box-shadow:2px 2px 0 rgba(78,68,56,.14)}
+.hint-btn{border-style:solid; background:#FBF0D6}
+.composer input{border:2px solid var(--paper-ink); background:#FFFDF6}
+.composer input:focus{outline:3px solid #DCE8CE}
+.prog{border:2px solid var(--paper-ink); background:#F1E8D6}
+.prog i{background:#9CBB94}
+.daily-stars,.badge-item.got{background:#FBF0D6; border:2px solid var(--paper-ink); color:#6B5220}
+.badge-item{border:2px dashed #C9B79B; background:#FFFDF6}
+.modal-icon img{border:2px solid var(--paper-ink); border-radius:18px; box-shadow:none}
+.tab.is-on{color:var(--deep)}
+@media (max-width:768px){
+  .tabs{background:#FFFDF6; border-top:2px solid var(--paper-ink)}
+  .tab.is-on{background:#E7EFD9}
+}

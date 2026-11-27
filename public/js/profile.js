@@ -1,7 +1,7 @@
-/* 儿童画像 + 每日观察记录
-   全部存在本机，不收集姓名、不做测评、不上传。
-   刻意不叫「性格测试」：特殊教育里给孩子贴标签的风险远大于收益，
-   这里只记录「他怎么表达」「什么环境让他紧张」「现在在练什么」。 */
+/* 兒童畫像 + 每日觀察記錄
+   全部存在本機，不收集姓名、不做測評、不上傳。
+   刻意不叫「性格測試」：特殊教育裡給孩子貼標籤的風險遠大於收益，
+   這裡只記錄「他怎麼表達」「什麼環境讓他緊張」「現在在練什麼」。 */
 
 window.Profile = (function () {
   const PKEY = 'liyi.profile.v1';
@@ -12,11 +12,11 @@ window.Profile = (function () {
       createdAt: Date.now(),
       updatedAt: Date.now(),
       ageBand: '6-8',          // 6-8 / 9-11 / 12-15
-      comm: 'mixed',            // speak 口语 / picture 图卡 / aac 沟通板 / mixed 混合
-      interests: [],            // 球类 画画 音乐 车 动物 数字 绘本
-      sensitivities: [],        // 噪音 人多 被注视 触摸 变化
-      goals: ['join', 'wait', 'sorry'],   // 想先练的 3 个主题
-      sessionLen: 10            // 单次时长（分钟）
+      comm: 'mixed',            // speak 口語 / picture 圖卡 / aac 溝通板 / mixed 混合
+      interests: [],            // 球類 畫畫 音樂 車 動物 數字 繪本
+      sensitivities: [],        // 噪音 人多 被注視 觸摸 變化
+      goals: ['join', 'wait', 'sorry'],   // 想先練的 3 個主題
+      sessionLen: 10            // 單次時長（分鐘）
     };
   }
 
@@ -36,7 +36,7 @@ window.Profile = (function () {
     return o;
   }
 
-  /* ---------- 每日记录 ---------- */
+  /* ---------- 每日記錄 ---------- */
   function listJournal() {
     try {
       const raw = localStorage.getItem(JKEY);
@@ -52,8 +52,8 @@ window.Profile = (function () {
       date: e.date || new Date().toISOString().slice(0, 10),
       topicId: e.topicId || '',
       scriptId: e.scriptId || '',
-      support: Number(e.support) || 2,   // 3 独立完成 / 2 提示后完成 / 1 需要较多支持
-      mood: Number(e.mood) || 2,         // 3 放松 / 2 一般 / 1 紧张
+      support: Number(e.support) || 2,   // 3 獨立完成 / 2 提示後完成 / 1 需要較多支持
+      mood: Number(e.mood) || 2,         // 3 放鬆 / 2 一般 / 1 緊張
       note: String(e.note || '').slice(0, 80)
     };
     all.unshift(item);
@@ -66,7 +66,7 @@ window.Profile = (function () {
     try { localStorage.removeItem(JKEY); } catch (e) {}
   }
 
-  /* 每个主题最近两次的支持等级、情绪、次数 */
+  /* 每個主題最近兩次的支持等級、情緒、次數 */
   function stats() {
     const all = listJournal();
     const by = {};

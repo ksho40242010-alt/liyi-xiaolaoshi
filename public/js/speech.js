@@ -1,5 +1,5 @@
-/* 语音：朗读示范 / 语音输入 / 跟读对比 / 离线音量检测
-   原则：不做评分、不贴标签，只给「哪几个字再清楚一点」和「再来一次」。 */
+/* 語音：朗讀示範 / 語音輸入 / 跟讀對比 / 離線音量檢測
+   原則：不做評分、不貼標籤，只給「哪幾個字再清楚一點」和「再來一次」。 */
 
 window.Speech = (function () {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
@@ -14,7 +14,7 @@ window.Speech = (function () {
       .replace(/[，。！？、,.!?~～…"'“”‘’()（）]/g, '');
   }
 
-  /* ---------- 逐字对齐：哪些字读到了，哪些漏了 ---------- */
+  /* ---------- 逐字對齊：哪些字讀到了，哪些漏了 ---------- */
   function lcsMarks(target, heard) {
     const a = normalize(target);
     const b = normalize(heard);
@@ -56,7 +56,7 @@ window.Speech = (function () {
     };
   }
 
-  /* ---------- 识别（跟读 or 自由说） ---------- */
+  /* ---------- 識別（跟讀 or 自由說） ---------- */
   function run(target, opts) {
     const o = opts || {};
     return new Promise((resolve) => {
@@ -111,7 +111,7 @@ window.Speech = (function () {
   function listenFree(opts) { return run('', opts); }
   function stop() { try { if (rec) rec.stop(); } catch (e) { /* ignore */ } busy = false; }
 
-  /* ---------- 离线兜底：只测音量与时长，判断「太小声 / 太短」 ---------- */
+  /* ---------- 離線兜底：只測音量與時長，判斷「太小聲 / 太短」 ---------- */
   function recordCheck(opts) {
     const o = opts || {};
     return new Promise((resolve) => {
@@ -158,7 +158,7 @@ window.Speech = (function () {
     });
   }
 
-  /* 慢速示范（用系统 TTS，离线可用） */
+  /* 慢速示範（用系統 TTS，離線可用） */
   function demo(text, rate) {
     if (window.Voice) return Voice.speak(text, { rate: rate || 0.68 });
     return false;

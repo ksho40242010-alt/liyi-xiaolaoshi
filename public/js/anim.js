@@ -1,5 +1,5 @@
-/* 动画层：让台上两个小人有动作
-   不加载任何图片/视频，用 CSS 关键帧做「挥手、点头、鞠躬、思考、欢呼」等。 */
+/* 動畫層：讓台上兩個小人有動作
+   不加載任何圖片/視頻，用 CSS 關鍵幀做「揮手、點頭、鞠躬、思考、歡呼」等。 */
 
 window.Anim = (function () {
   const CLS = ['wave', 'bow', 'nod', 'shake', 'think', 'cheer', 'walkin', 'offer', 'point', 'comfort', 'talk', 'cry'];
@@ -32,7 +32,7 @@ window.Anim = (function () {
     return true;
   }
 
-  /* 换场景时整块淡入，给孩子一个「换地方了」的提示 */
+  /* 換場景時整塊淡入，給孩子一個「換地方了」的提示 */
   function enter() {
     const stage = document.querySelector('.stage');
     if (!stage) return;
@@ -41,7 +41,7 @@ window.Anim = (function () {
     stage.classList.add('stage-in');
   }
 
-  /* 气泡：小人说话时轻轻跳一下 */
+  /* 氣泡：小人說話時輕輕跳一下 */
   function talk(who) {
     act('talk', who || 'ai');
   }

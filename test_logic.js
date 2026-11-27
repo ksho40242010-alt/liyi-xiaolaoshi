@@ -1,5 +1,5 @@
 ﻿'use strict';
-/* 无浏览器逻辑自测：意图归类 + 节点状态机 + 六剧本通关 */
+/* 無瀏覽器邏輯自測：意圖歸類 + 節點狀態機 + 六劇本通關 */
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -22,7 +22,7 @@ function ok(cond, name, extra) {
   else { fail++; console.log('  FAIL: ' + name + (extra ? ' | ' + extra : '')); }
 }
 
-// 1. 内容完整性
+// 1. 內容完整性
 ok(C.topics.length === 24, 'topics=24', C.topics.length);
 ok(C.scripts.length === 10, 'scripts=10', C.scripts.length);
 ok(C.drawScenes.length === 8, 'drawScenes=8', C.drawScenes.length);
@@ -36,14 +36,14 @@ C.scripts.forEach(s => {
   });
 });
 
-// 2. 意图归类
+// 2. 意圖歸類
 const cases = [
-  ['我可以一起玩吗？', 'request'],
+  ['我可以一起玩嗎？', 'request'],
   ['你好呀', 'greet'],
-  ['对不起，我不是故意的', 'sorry'],
-  ['谢谢你帮我', 'thanks'],
-  ['我们小声说话', 'quiet'],
-  ['我想玩恐龙', 'off'],
+  ['對不起，我不是故意的', 'sorry'],
+  ['謝謝你幫我', 'thanks'],
+  ['我們小聲說話', 'quiet'],
+  ['我想玩恐龍', 'off'],
   ['打死你', 'blocked']
 ];
 cases.forEach(([t, want]) => {
@@ -51,52 +51,52 @@ cases.forEach(([t, want]) => {
   ok(r.intent === want, 'classify "' + t + '" -> ' + want, r.intent);
 });
 
-// 3. 单剧本流程
+// 3. 單劇本流程
 (async () => {
   let s = E.createSession('s1');
   ok(!!s, 'session created');
-  let r = await E.reply(s, '我可以一起玩吗？');
+  let r = await E.reply(s, '我可以一起玩嗎？');
   ok(r.text && r.advanceTo === 'join_02', 'advance to join_02', r.advanceTo);
   ok(s.nodeId === 'join_02', 'session node moved');
 
-  // 偏题两次 -> 给提示卡
+  // 偏題兩次 -> 給提示卡
   s = E.createSession('s1');
-  const a = await E.reply(s, '今天天气怎么样');
-  const b = await E.reply(s, '我想吃冰淇淋');
+  const a = await E.reply(s, '今天天氣怎麼樣');
+  const b = await E.reply(s, '我想喫冰淇淋');
   ok(a.flag === 'offtopic', 'first offtopic redirect', a.flag);
   ok(b.flag === 'stuck' && b.hint, 'second offtopic -> hint', b.flag);
 
-  // 不当内容
+  // 不當內容
   const c = await E.reply(s, '打死你');
   ok(c.flag === 'blocked', 'blocked flagged', c.flag);
 
-  // 3.5 模型输出质检：没有引导提问 → 降级回规则台词
+  // 3.5 模型輸出質檢：沒有引導提問 → 降級回規則台詞
   E.forceRuleMode(false);
   sandbox.fetch = async () => ({ ok: true, json: async () => ({ reply: '好的我知道了。', model: 'fake' }) });
   let sm = E.createSession('s1');
-  let rm = await E.reply(sm, '我可以一起玩吗？');
+  let rm = await E.reply(sm, '我可以一起玩嗎？');
   ok(rm.downgraded === true, 'no-question model reply is downgraded', rm.mode);
   ok(!!rm.text, 'downgraded reply still has text');
 
-  // 有引导提问 → 采纳模型文本
-  sandbox.fetch = async () => ({ ok: true, json: async () => ({ reply: '好呀好呀，你要不要一起来踢球？', model: 'fake' }) });
+  // 有引導提問 → 採納模型文本
+  sandbox.fetch = async () => ({ ok: true, json: async () => ({ reply: '好呀好呀，你要不要一起來踢球？', model: 'fake' }) });
   let sm2 = E.createSession('s1');
-  let rm2 = await E.reply(sm2, '我可以一起玩吗？');
+  let rm2 = await E.reply(sm2, '我可以一起玩嗎？');
   ok(rm2.mode === 'model' && rm2.text.indexOf('踢球') >= 0, 'valid model reply is used', rm2.mode);
 
-  // 模型超时 / 网络错 → 静默回退，不抛错
+  // 模型超時 / 網絡錯 → 靜默回退，不拋錯
   sandbox.fetch = async () => { throw new Error('network'); };
   let sm3 = E.createSession('s1');
-  let rm3 = await E.reply(sm3, '我可以一起玩吗？');
+  let rm3 = await E.reply(sm3, '我可以一起玩嗎？');
   ok(rm3.mode === 'rule' && !!rm3.text, 'network failure falls back to rules', rm3.mode);
   E.forceRuleMode(true);
 
-  // 4. 六个剧本全部通关
+  // 4. 六個劇本全部通關
   const kidLines = {
-    greet: '你好', request: '我可以一起玩吗', ask_what: '你们在玩什么',
-    turn: '轮到我了吗', wait: '我等你', sorry: '对不起', thanks: '谢谢你',
-    comfort: '你还好吗', quiet: '我们小声说话', share: '我们一起用',
-    refuse: '我现在不想，谢谢', help: '帮帮我', need: '我想休息一下',
+    greet: '你好', request: '我可以一起玩嗎', ask_what: '你們在玩什麼',
+    turn: '輪到我了嗎', wait: '我等你', sorry: '對不起', thanks: '謝謝你',
+    comfort: '你還好嗎', quiet: '我們小聲說話', share: '我們一起用',
+    refuse: '我現在不想，謝謝', help: '幫幫我', need: '我想休息一下',
     listen: '好的', yes: '好啊', no: '不想'
   };
   for (const sc of C.scripts) {

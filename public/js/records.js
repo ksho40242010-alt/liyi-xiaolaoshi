@@ -1,5 +1,5 @@
-/* 学习记录：本地保存，不联网、不上传
-   本机 localStorage 上限 200 条，老师可一键导出 CSV。 */
+/* 學習記錄：本地保存，不聯網、不上傳
+   本機 localStorage 上限 200 條，老師可一鍵導出 CSV。 */
 
 window.Records = (function () {
   const KEY = 'liyi.records.v1';
@@ -45,9 +45,9 @@ window.Records = (function () {
       ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
   }
 
-  /* 导出 CSV：带 BOM，Excel 直接打开不乱码 */
+  /* 導出 CSV：帶 BOM，Excel 直接打開不亂碼 */
   function toCSV() {
-    const rows = [['时间', '剧本', '目标', '完成环节', '总环节', '提示次数', '用时(秒)', '跟读次数']];
+    const rows = [['時間', '劇本', '目標', '完成環節', '總環節', '提示次數', '用時(秒)', '跟讀次數']];
     load().forEach(r => {
       rows.push([
         fmtTime(r.at), r.title, r.goal, r.done, r.total, r.hints, r.seconds, r.spoken

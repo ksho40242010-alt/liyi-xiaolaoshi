@@ -1,24 +1,24 @@
-/* 可玩性层：今天的小任务 / 星星 / 徽章
-   全部存在本地（localStorage），不需要登录，也不上传。
-   设计原则：一次只给 3 个小任务，用「做完打勾 + 星星」而不是分数。 */
+/* 可玩性層：今天的小任務 / 星星 / 徽章
+   全部存在本地（localStorage），不需要登錄，也不上傳。
+   設計原則：一次只給 3 個小任務，用「做完打勾 + 星星」而不是分數。 */
 
 window.Play = (function () {
   const KEY = 'liyi.play.v1';
   const C = window.CONTENT;
   const TOPIC_IDS = C.topics.map((t) => t.id);
 
-  /* 剧本 → 图卡主题（练完剧本，对应主题就算做过） */
+  /* 劇本 → 圖卡主題（練完劇本，對應主題就算做過） */
   const SCRIPT_TOPIC = {
     s1: 'join', s2: 'borrow', s3: 'sorry', s4: 'comfort', s5: 'quiet',
     s6: 'thanks', s7: 'table', s8: 'help', s9: 'cough', s10: 'intro'
   };
 
   const BADGES = [
-    { id: 'first', icon: '🌱', name: '第一步', tip: '完成第一个情境', test: (s) => s.scripts.length >= 1 },
-    { id: 'three', icon: '🎯', name: '三个情境', tip: '完成 3 个不同情境', test: (s) => s.scripts.length >= 3 },
-    { id: 'star6', icon: '⭐', name: '六颗星', tip: '收集 6 颗星', test: (s) => s.stars >= 6 },
-    { id: 'daily', icon: '✅', name: '今日全勤', tip: '一天做完 3 个小任务', test: (s) => s.tasks.length > 0 && s.tasks.every((id) => s.done.indexOf(id) >= 0) },
-    { id: 'ten', icon: '🏅', name: '十次练习', tip: '完成 10 次情境练习', test: (s) => s.scripts.length >= 10 }
+    { id: 'first', icon: '🌱', name: '第一步', tip: '完成第一個情境', test: (s) => s.scripts.length >= 1 },
+    { id: 'three', icon: '🎯', name: '三個情境', tip: '完成 3 個不同情境', test: (s) => s.scripts.length >= 3 },
+    { id: 'star6', icon: '⭐', name: '六顆星', tip: '收集 6 顆星', test: (s) => s.stars >= 6 },
+    { id: 'daily', icon: '✅', name: '今日全勤', tip: '一天做完 3 個小任務', test: (s) => s.tasks.length > 0 && s.tasks.every((id) => s.done.indexOf(id) >= 0) },
+    { id: 'ten', icon: '🏅', name: '十次練習', tip: '完成 10 次情境練習', test: (s) => s.scripts.length >= 10 }
   ];
 
   function dayKey(d) {

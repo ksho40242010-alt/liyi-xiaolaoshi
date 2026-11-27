@@ -1,26 +1,26 @@
-﻿/* 引擎层
-   第一层：意图归类（确定性，本地）
-   第二层：生成（规则库 or 华为云 MaaS）
-   第三层：兜底与转交（偏题拉回 / 不当拒绝 / 连续无进展给提示） */
+﻿/* 引擎層
+   第一層：意圖歸類（確定性，本地）
+   第二層：生成（規則庫 or 華爲雲 MaaS）
+   第三層：兜底與轉交（偏題拉回 / 不當拒絕 / 連續無進展給提示） */
 
 window.Engine = (function () {
   const C = window.CONTENT;
 
   const BLOCK_WORDS = [
-    '笨蛋', '傻瓜', '白痴', '打死', '滚开', '闭嘴', '丑八怪', '去死', '杀了',
-    '血', '裸', '亲嘴', '色情', '赌博', '毒品', '杀人', '自杀', '伤害', '打人'
+    '笨蛋', '傻瓜', '白癡', '打死', '滾開', '閉嘴', '醜八怪', '去死', '殺了',
+    '血', '裸', '親嘴', '色情', '賭博', '毒品', '殺人', '自殺', '傷害', '打人'
   ];
 
   const OFF_TOPIC_KEEP = [
-    '我们先一起看看，图片里的小朋友在做什么呀？',
-    '这个我们等一下再说好不好？现在先看看这里。',
-    '我知道你想聊别的，不过我们先把这个故事讲完，好吗？'
+    '我們先一起看看，圖片裡的小朋友在做什麼呀？',
+    '這個我們等一下再說好不好？現在先看看這裡。',
+    '我知道你想聊別的，不過我們先把這個故事講完，好嗎？'
   ];
 
   const SAFE_REFUSE = [
-    '这句话我们先不说，你换一句试试好吗？',
-    '这样的话会让人难过，我们换一句更温和的话吧。',
-    '我们可以用别的说法，你想再试一次吗？'
+    '這句話我們先不說，你換一句試試好嗎？',
+    '這樣的話會讓人難過，我們換一句更溫和的話吧。',
+    '我們可以用別的說法，你想再試一次嗎？'
   ];
 
   function norm(s) {
@@ -30,14 +30,14 @@ window.Engine = (function () {
       .toLowerCase();
   }
 
-  /* ---------- 第一层：意图归类 ---------- */
+  /* ---------- 第一層：意圖歸類 ---------- */
   function classify(text) {
     const t = norm(text);
-    if (!t) return { intent: 'off', score: 0, label: '空输入' };
+    if (!t) return { intent: 'off', score: 0, label: '空輸入' };
     if (BLOCK_WORDS.some(w => t.indexOf(w) >= 0)) {
-      return { intent: 'blocked', score: 1, label: '不当内容' };
+      return { intent: 'blocked', score: 1, label: '不當內容' };
     }
-    let best = { intent: 'off', score: 0, label: '偏题' };
+    let best = { intent: 'off', score: 0, label: '偏題' };
     Object.keys(C.intents).forEach(function (key) {
       const def = C.intents[key];
       def.words.forEach(function (w) {
@@ -53,7 +53,7 @@ window.Engine = (function () {
     return best;
   }
 
-  /* ---------- 会话与节点状态机 ---------- */
+  /* ---------- 會話與節點狀態機 ---------- */
   function getScript(id) {
     return C.scripts.filter(function (s) { return s.id === id; })[0] || null;
   }
@@ -90,17 +90,17 @@ window.Engine = (function () {
   function localReply(session, input) {
     const cls = classify(input);
     const node = nodeOf(session.scriptId, session.nodeId);
-    if (!node) return { text: '故事结束了，我们再来一次好吗？', intent: cls.intent, mode: 'rule', end: true };
+    if (!node) return { text: '故事結束了，我們再來一次好嗎？', intent: cls.intent, mode: 'rule', end: true };
 
-    // 不当内容
+    // 不當內容
     if (cls.intent === 'blocked') {
       return {
         text: pick(SAFE_REFUSE, 'refuse'),
-        intent: 'blocked', label: '不当内容', mode: 'rule', flag: 'blocked'
+        intent: 'blocked', label: '不當內容', mode: 'rule', flag: 'blocked'
       };
     }
 
-    // 命中白名单
+    // 命中白名單
     if (node.allow.indexOf(cls.intent) >= 0) {
       const pool = node.replies[cls.intent] || [];
       const text = pick(pool, session.nodeId + '_' + cls.intent) ||
@@ -114,24 +114,24 @@ window.Engine = (function () {
       };
     }
 
-    // 未命中：偏题拉回
+    // 未命中：偏題拉回
     session.miss += 1;
     if (session.miss >= 2) {
       session.miss = 0;
       session.hintUsed += 1;
       return {
-        text: '要不要我帮你说一句？你可以照着说：' + node.hints[0],
-        intent: cls.intent, label: cls.label || '偏题', mode: 'rule',
+        text: '要不要我幫你說一句？你可以照着說：' + node.hints[0],
+        intent: cls.intent, label: cls.label || '偏題', mode: 'rule',
         flag: 'stuck', hint: node.hints[0]
       };
     }
     return {
       text: pick(node.redirects, session.nodeId + '_redirect'),
-      intent: cls.intent, label: cls.label || '偏题', mode: 'rule', flag: 'offtopic'
+      intent: cls.intent, label: cls.label || '偏題', mode: 'rule', flag: 'offtopic'
     };
   }
 
-  /* ---------- 第二层：模型生成（失败自动回落规则库）---------- */
+  /* ---------- 第二層：模型生成（失敗自動回落規則庫）---------- */
   const state = { mode: 'auto', modelOnline: null, kbOnline: null };
   let staticMode = false;
   function setStatic(on) { staticMode = !!on; }
@@ -148,7 +148,7 @@ window.Engine = (function () {
     const ctrl = new AbortController();
     const timer = setTimeout(function () { ctrl.abort(); }, 1500);
     try {
-      /* 纯静态部署：不请求服务器，直接用打包的本地知识库 */
+      /* 純靜態部署：不請求服務器，直接用打包的本地知識庫 */
       if (staticMode && window.KB && window.KB.search) {
         const local = window.KB.search(text, 1);
         const hit = (local && local[0]) || null;
@@ -164,7 +164,7 @@ window.Engine = (function () {
       return hit;
     } catch (e) {
       state.kbOnline = false;
-      /* 服务器不在（例如 PWA 完全离线）→ 用打包进来的本地知识库 */
+      /* 服務器不在（例如 PWA 完全離線）→ 用打包進來的本地知識庫 */
       try {
         if (window.KB && window.KB.search) {
           const local = window.KB.search(text, 1);
@@ -201,7 +201,7 @@ window.Engine = (function () {
     const node = nodeOf(session.scriptId, session.nodeId);
     const cls = classify(input);
 
-    // 硬边界永远本地判定，不交给模型
+    // 硬邊界永遠本地判定，不交給模型
     if (cls.intent === 'blocked') {
       const r = localReply(session, input);
       r.latency = Date.now() - t0;
@@ -224,11 +224,11 @@ window.Engine = (function () {
           hint: gated ? null : node.hints[0]
         }, 4000);
         const txt = String(data.reply || '').trim();
-        /* 质量校验：空、过长、没有引导提问、或出现剧本外的提问方式 → 回退规则库。
-           这是第三层护栏的一部分：宁可回到确定性的台词，也不让孩子听到跑偏的话。 */
+        /* 質量校驗：空、過長、沒有引導提問、或出現劇本外的提問方式 → 回退規則庫。
+           這是第三層護欄的一部分：寧可回到確定性的台詞，也不讓孩子聽到跑偏的話。 */
         const hasQuestion = /[？?]/.test(txt);
         const tooLong = txt.length > 80;
-        const looksBad = /^(我是|作为一个|根据|以下是)/.test(txt);
+        const looksBad = /^(我是|作爲一個|根據|以下是)/.test(txt);
         if (txt && !tooLong && hasQuestion && !looksBad) {
           result = {
             text: txt,
@@ -275,7 +275,7 @@ window.Engine = (function () {
       }
     }
 
-    // 会话推进
+    // 會話推進
     if (result.advanceTo === undefined) result.advanceTo = ruleResult.advanceTo;
     if (result.finished === undefined) result.finished = ruleResult.finished;
 
@@ -300,14 +300,14 @@ window.Engine = (function () {
     const total = s ? Object.keys(s.nodes).length : 0;
     const done = session.done.length;
     const lines = [];
-    lines.push('本轮完成 ' + done + '/' + total + ' 个节点，使用提示卡 ' + session.hintUsed + ' 次。');
+    lines.push('本輪完成 ' + done + '/' + total + ' 個節點，使用提示卡 ' + session.hintUsed + ' 次。');
     if (done > 0) {
       const node = s.nodes[session.done[session.done.length - 1]];
-      lines.push('孩子已经能在「' + (node.goal || s.goal) + '」这个环节作出回应。');
+      lines.push('孩子已經能在「' + (node.goal || s.goal) + '」這個環節作出回應。');
     } else {
-      lines.push('孩子还没有作出可识别的回应，建议从提示卡开始示范。');
+      lines.push('孩子還沒有作出可識別的回應，建議從提示卡開始示範。');
     }
-    lines.push('建议下次复习：' + (s ? s.goal : '本剧本目标') + '。');
+    lines.push('建議下次複習：' + (s ? s.goal : '本劇本目標') + '。');
     return lines;
   }
 

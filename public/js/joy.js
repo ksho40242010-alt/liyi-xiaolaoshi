@@ -1,6 +1,6 @@
-/* 趣味层：音效 / 动效 / 打字机 / 撒花
-   两个开关，默认都开；对声光敏感的孩子可以一键关掉（本地记住）。
-   所有音效用 WebAudio 合成，不加载任何音频文件，离线也能响。 */
+/* 趣味層：音效 / 動效 / 打字機 / 撒花
+   兩個開關，默認都開；對聲光敏感的孩子可以一鍵關掉（本地記住）。
+   所有音效用 WebAudio 合成，不加載任何音頻文件，離線也能響。 */
 
 window.Joy = (function () {
   const KEY = 'liyi.joy.v1';
@@ -55,7 +55,7 @@ window.Joy = (function () {
     pop() { tone(880, 0.06, 'square', 0.05); }
   };
 
-  /* ---------- 打字机：一个字一个字出现，抓住视线 ---------- */
+  /* ---------- 打字機：一個字一個字出現，抓住視線 ---------- */
   function typewriter(el, text, done) {
     if (!el) { if (done) done(); return; }
     if (!cfg.motion) {
@@ -74,7 +74,7 @@ window.Joy = (function () {
     })();
   }
 
-  /* ---------- 呼吸提示：指出「现在该点哪里」 ---------- */
+  /* ---------- 呼吸提示：指出「現在該點哪裡」 ---------- */
   function pulse(el, cls) {
     if (!el || !cfg.motion) return;
     const c = cls || 'is-hint';
@@ -82,7 +82,7 @@ window.Joy = (function () {
     setTimeout(() => el.classList.remove(c), 2400);
   }
 
-  /* ---------- 撒花：完成一轮时的即时奖励 ---------- */
+  /* ---------- 撒花：完成一輪時的即時獎勵 ---------- */
   function confetti(n) {
     if (!cfg.motion) return;
     const count = n || 26;
@@ -102,7 +102,7 @@ window.Joy = (function () {
     setTimeout(() => layer.remove(), 2800);
   }
 
-  /* ---------- 开关 ---------- */
+  /* ---------- 開關 ---------- */
   function setSound(on) { cfg.sound = !!on; save(); if (on) sfx.tap(); }
   function setMotion(on) { cfg.motion = !!on; save(); }
   function get() { return { sound: cfg.sound, motion: cfg.motion }; }

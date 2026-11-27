@@ -1,4 +1,4 @@
-/* 应用逻辑：图卡 / 情景互动 / 绘画 / 教师端 */
+/* 應用邏輯：圖卡 / 情境互動 / 繪畫 / 教師端 */
 (function () {
   'use strict';
   const C = window.CONTENT;
@@ -6,7 +6,7 @@
   const J = window.Joy;
   const $ = (id) => document.getElementById(id);
 
-  /* ---------------- 朗读 ---------------- */
+  /* ---------------- 朗讀 ---------------- */
   let zhVoice = null;
   function pickVoice() {
     if (!('speechSynthesis' in window)) return;
@@ -27,10 +27,10 @@
       u.rate = 0.9;
       if (zhVoice) u.voice = zhVoice;
       speechSynthesis.speak(u);
-    } catch (e) { /* 忽略：部分浏览器不支持 */ }
+    } catch (e) { /* 忽略：部分瀏覽器不支持 */ }
   }
 
-  /* ---------------- 广播总线 ---------------- */
+  /* ---------------- 廣播總線 ---------------- */
   const CH = 'liyi.v1';
   const bus = ('BroadcastChannel' in window) ? new BroadcastChannel(CH) : null;
   function post(msg) {
@@ -47,15 +47,15 @@
     });
   }
 
-  /* ---------------- 角色与视图 ---------------- */
+  /* ---------------- 角色與視圖 ---------------- */
   const params = new URLSearchParams(location.search);
   const isTeacher = params.get('role') === 'teacher';
   const DEBUG = params.get('debug') === '1';
-  let currentView = 'cards';
+  let currentView = 'home';
 
   function showView(name) {
     currentView = name;
-    ['cards', 'story', 'draw', 'grow'].forEach(v => {
+    ['home', 'cards', 'story', 'draw', 'grow'].forEach(v => {
       const sec = $('view-' + v);
       if (sec) sec.hidden = (v !== name);
     });
@@ -68,7 +68,18 @@
     t.addEventListener('click', () => { J.sfx.tap(); showView(t.dataset.view); });
   });
 
-  /* 声音 / 动效开关：对声光敏感的孩子可以一键关掉 */
+  /* 首頁入口卡 / 主按鈕：點一下切到對應功能 */
+  document.querySelectorAll('[data-go]').forEach(el => {
+    el.addEventListener('click', () => {
+      const to = el.dataset.go;
+      if (!to) return;
+      if (J.sfx && J.sfx.tap) J.sfx.tap();
+      showView(to);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  /* 聲音 / 動效開關：對聲光敏感的孩子可以一鍵關掉 */
   function paintJoy() {
     const s = J.get();
     const bs = $('btnSound');
@@ -76,12 +87,12 @@
     if (bs) {
       bs.textContent = s.sound ? '🔊' : '🔇';
       bs.setAttribute('aria-pressed', s.sound ? 'true' : 'false');
-      bs.title = s.sound ? '声音：开（点击关闭）' : '声音：关（点击打开）';
+      bs.title = s.sound ? '聲音：開（點擊關閉）' : '聲音：關（點擊打開）';
     }
     if (bm) {
       bm.textContent = s.motion ? '✨' : '✧';
       bm.setAttribute('aria-pressed', s.motion ? 'true' : 'false');
-      bm.title = s.motion ? '动效：开（点击关闭）' : '动效：关（点击打开）';
+      bm.title = s.motion ? '動效：開（點擊關閉）' : '動效：關（點擊打開）';
     }
   }
   paintJoy();
@@ -94,7 +105,7 @@
   if (window.Voice && !J.get().sound) Voice.setEnabled(false);
   if ($('btnMotion')) $('btnMotion').addEventListener('click', () => { J.setMotion(!J.get().motion); paintJoy(); });
 
-  /* ---------------- 大字 / 离线模式 ---------------- */
+  /* ---------------- 大字 / 離線模式 ---------------- */
   const big = localStorage.getItem('liyi.big') === '1';
   document.body.classList.toggle('big', big);
   $('btnBig').addEventListener('click', () => {
@@ -106,36 +117,36 @@
   const ruleForced = localStorage.getItem('liyi.rule') === '1';
   function paintBadge(mode) {
     const b = $('modeBadge');
-    if (ruleForced) { b.textContent = '离线模式'; b.classList.remove('model'); return; }
+    if (ruleForced) { b.textContent = '離線模式'; b.classList.remove('model'); return; }
     if (mode === 'model') { b.textContent = '模型模式'; b.classList.add('model'); }
-    else if (mode === 'ready') { b.textContent = '模型就绪'; b.classList.add('model'); }
-    else { b.textContent = '规则模式'; b.classList.remove('model'); }
+    else if (mode === 'ready') { b.textContent = '模型就緒'; b.classList.add('model'); }
+    else { b.textContent = '規則模式'; b.classList.remove('model'); }
   }
   E.forceRuleMode(ruleForced);
   paintBadge('rule');
-  /* 探测后端是否配好模型，避免徽标误导 */
+  /* 探測後端是否配好模型，避免徽標誤導 */
   let serverOk = false;
   fetch('api/health').then(r => r.json()).then(d => {
     serverOk = true;
     if (d && d.modelConfigured && !ruleForced) paintBadge('ready');
   }).catch(() => {
-    /* 没有服务器（GitHub Pages / 纯静态）：直接进离线模式 */
+    /* 沒有服務器（GitHub Pages / 純靜態）：直接進離線模式 */
     if (window.Engine && E.setStatic) E.setStatic(true);
     paintBadge('rule');
     const b = $('modeBadge');
-    if (b) { b.textContent = '离线版'; b.title = '当前是纯静态版：规则模式 + 本地知识库'; }
+    if (b) { b.textContent = '離線版'; b.title = '當前是純靜態版：規則模式 + 本地知識庫'; }
   });
   $('btnRule').addEventListener('click', () => {
     const next = !(localStorage.getItem('liyi.rule') === '1');
     localStorage.setItem('liyi.rule', next ? '1' : '0');
     E.forceRuleMode(next);
     paintBadge('rule');
-    $('btnRule').textContent = next ? '联网' : '离线';
+    $('btnRule').textContent = next ? '聯網' : '離線';
   });
-  $('btnRule').textContent = ruleForced ? '联网' : '离线';
+  $('btnRule').textContent = ruleForced ? '聯網' : '離線';
 
   /* =========================================================
-     图卡
+     圖卡
   ========================================================= */
   let levelFilter = 'all';
   function renderCards() {
@@ -146,7 +157,7 @@
       b.className = 'card';
       b.innerHTML =
         '<span class="ico"><img src="assets/icons/' + t.id + '.svg" alt="" loading="lazy"></span>' +
-        '<span class="lvl ' + t.level.toLowerCase() + '">' + (t.level === 'P0' ? '先学' : '进阶') + '</span>' +
+        '<span class="lvl ' + t.level.toLowerCase() + '">' + (t.level === 'P0' ? '先學' : '進階') + '</span>' +
         '<span class="nm">' + t.name + '</span>' +
         '<span class="sen">' + t.sentence + '</span>';
       b.addEventListener('click', () => openCard(t));
@@ -169,11 +180,11 @@
     if (!box) return;
     const chips = box.querySelectorAll('.chip');
     if (chips[0]) chips[0].textContent = '全部 ' + all;
-    if (chips[1]) chips[1].textContent = '先学这 ' + p0 + ' 个';
-    if (chips[2]) chips[2].textContent = '再学这 ' + p1 + ' 个';
+    if (chips[1]) chips[1].textContent = '先學這 ' + p0 + ' 個';
+    if (chips[2]) chips[2].textContent = '再學這 ' + p1 + ' 個';
   }
 
-  /* ---------------- 今天的小任务 / 星星 / 徽章 ---------------- */
+  /* ---------------- 今天的小任務 / 星星 / 徽章 ---------------- */
   function starPop(text) {
     const el = document.createElement('div');
     el.className = 'star-pop';
@@ -190,8 +201,8 @@
 
     const head = document.createElement('div');
     head.className = 'daily-head';
-    head.innerHTML = '<div><div class="daily-title">今天的小任务</div>' +
-      '<div class="daily-sub">做完一项就打个勾，一天三个就够了</div></div>' +
+    head.innerHTML = '<div><div class="daily-title">今天的小任務</div>' +
+      '<div class="daily-sub">做完一項就打個勾，一天三個就夠了</div></div>' +
       '<div class="daily-stars">⭐ ' + v.stars + '</div>';
     box.appendChild(head);
 
@@ -263,9 +274,9 @@
     };
 
     sp.disabled = false;
-    sp.textContent = Speech.supported ? '🎤 我来说一遍' : (Speech.recordSupported ? '🎤 我来说一遍（听音量）' : '🎤 这台设备不能录音');
+    sp.textContent = Speech.supported ? '🎤 我來說一遍' : (Speech.recordSupported ? '🎤 我來說一遍（聽音量）' : '🎤 這台設備不能錄音');
     sp.onclick = async () => {
-      out.textContent = '在听……慢慢说就好';
+      out.textContent = '在聽……慢慢說就好';
       J.sfx.tap();
       if (Speech.supported) {
         const r = await Speech.listen(t.sentence);
@@ -273,27 +284,27 @@
           if (Speech.recordSupported && (r.reason === 'network' || r.reason === 'service-not-allowed')) {
             const v = await Speech.recordCheck({ maxMs: 4000 });
             if (v.ok) {
-              if (v.peakDb < -42) out.textContent = '声音有点小，靠近一点再说';
-              else if (v.voicedMs < 500) out.textContent = '再说长一点点试试';
-              else { out.textContent = '听到了，再来一次'; J.sfx.good(); }
+              if (v.peakDb < -42) out.textContent = '聲音有點小，靠近一點再說';
+              else if (v.voicedMs < 500) out.textContent = '再說長一點點試試';
+              else { out.textContent = '聽到了，再來一次'; J.sfx.good(); }
               return;
             }
           }
-          out.textContent = r.reason === 'no-speech' ? '没听到声音，再靠近一点试试' : '没有听清，再试一次好吗？';
+          out.textContent = r.reason === 'no-speech' ? '沒聽到聲音，再靠近一點試試' : '沒有聽清，再試一次好嗎？';
           return;
         }
         paintMarks(r.marks);
         if (r.ratio >= 0.85) {
-          out.textContent = '读得很清楚！';
+          out.textContent = '讀得很清楚！';
           J.sfx.good();
           trackSpoken();
         } else if (r.ratio >= 0.6) {
           const miss = r.missing.slice(0, 3).join('');
-          out.textContent = '听到了。这几个字再慢一点：' + miss;
+          out.textContent = '聽到了。這幾個字再慢一點：' + miss;
           J.sfx.pop();
           if (miss) setTimeout(() => Speech.demo(miss, 0.6), 400);
         } else {
-          out.textContent = '我们听一遍，再一起说一次';
+          out.textContent = '我們聽一遍，再一起說一次';
           J.sfx.pop();
           Speech.demo(t.sentence, 0.6);
         }
@@ -301,13 +312,13 @@
       }
       if (Speech.recordSupported) {
         const r = await Speech.recordCheck({ maxMs: 4000 });
-        if (!r.ok) { out.textContent = '请先允许使用麦克风'; return; }
-        if (r.peakDb < -42) out.textContent = '声音有点小，靠近一点再说';
-        else if (r.voicedMs < 500) out.textContent = '再说长一点点试试';
-        else { out.textContent = '听到了，再来一次'; J.sfx.good(); }
+        if (!r.ok) { out.textContent = '請先允許使用麥克風'; return; }
+        if (r.peakDb < -42) out.textContent = '聲音有點小，靠近一點再說';
+        else if (r.voicedMs < 500) out.textContent = '再說長一點點試試';
+        else { out.textContent = '聽到了，再來一次'; J.sfx.good(); }
         return;
       }
-      out.textContent = '这台设备不支持录音，可以先用手指着读';
+      out.textContent = '這台設備不支持錄音，可以先用手指着讀';
     };
 
     const slow = $('mSlow');
@@ -318,22 +329,22 @@
       const task = Play.view().tasks.filter((x) => x.id === t.id)[0];
       const doneNow = !!(task && task.done);
       md.disabled = doneNow;
-      md.textContent = doneNow ? '今天这项已完成 ✅' : '我做到了 ✓';
+      md.textContent = doneNow ? '今天這項已完成 ✅' : '我做到了 ✓';
       md.onclick = () => {
         const r = Play.complete(t.id);
         if (r.star) {
           J.sfx.star();
           starPop('⭐ +1');
           md.disabled = true;
-          md.textContent = '今天这项已完成 ✅';
+          md.textContent = '今天這項已完成 ✅';
           renderDaily();
           toastBadges(r.badges);
         } else if (r.task && r.already) {
           md.disabled = true;
-          md.textContent = '今天这项已完成 ✅';
+          md.textContent = '今天這項已完成 ✅';
         } else {
           J.sfx.good();
-          starPop('记下来了');
+          starPop('記下來了');
         }
       };
     }
@@ -343,7 +354,7 @@
   }
 
   function toastBadges(list) {
-    (list || []).forEach((b) => starPop(b.icon + ' 解锁：' + b.name));
+    (list || []).forEach((b) => starPop(b.icon + ' 解鎖：' + b.name));
   }
   $('modalClose').addEventListener('click', () => { $('modal').hidden = true; });
   $('modal').addEventListener('click', (e) => { if (e.target === $('modal')) $('modal').hidden = true; });
@@ -352,7 +363,7 @@
   });
 
   /* =========================================================
-     情景互动
+     情境互動
   ========================================================= */
   let session = null;
   let paused = false;
@@ -362,7 +373,7 @@
 
   function trackSpoken() { spokenCount += 1; }
 
-  /* 一次练习结束后落一条学习记录（只存本机） */
+  /* 一次練習結束後落一條學習記錄（只存本機） */
   function saveRun() {
     if (!session || savedThisRun) return;
     if (!session.done.length) return;
@@ -389,8 +400,8 @@
       b.innerHTML =
         '<div class="ico">' + s.icon + '</div>' +
         '<div class="tt">' + s.title + '</div>' +
-        '<div class="gl">目标：' + s.goal + '</div>' +
-        '<div class="mt">约 ' + s.minutes + ' 分钟 · ' + Object.keys(s.nodes).length + ' 个环节</div>';
+        '<div class="gl">目標：' + s.goal + '</div>' +
+        '<div class="mt">約 ' + s.minutes + ' 分鐘 · ' + Object.keys(s.nodes).length + ' 個環節</div>';
       b.addEventListener('click', () => startScript(s.id));
       grid.appendChild(b);
     });
@@ -407,7 +418,7 @@
     $('storyPicker').hidden = true;
     $('storyRun').hidden = false;
     $('chatLog').innerHTML = '';
-    $('runGoal').textContent = '目标：' + session.goal;
+    $('runGoal').textContent = '目標：' + session.goal;
     renderStage();
     renderHints();
     pushState();
@@ -446,7 +457,7 @@
     const s = E.getScript(session.scriptId);
     const ids = Object.keys(s.nodes);
     const idx = ids.indexOf(session.nodeId) + 1;
-    $('runProgress').textContent = '第 ' + idx + ' / ' + ids.length + ' 个环节';
+    $('runProgress').textContent = '第 ' + idx + ' / ' + ids.length + ' 個環節';
     const bar = $('progBar');
     if (bar) {
       const i = bar.firstElementChild;
@@ -472,7 +483,7 @@
       });
       bar.appendChild(b);
     });
-    /* 不知道下一步做什么的孩子，需要有人指一下 */
+    /* 不知道下一步做什麼的孩子，需要有人指一下 */
     if (withPulse && bar.firstChild) J.pulse(bar.firstChild);
   }
 
@@ -480,16 +491,16 @@
     const o = opts || {};
     const wrap = document.createElement('div');
     wrap.className = 'msg ' + role;
-    const who = role === 'child' ? '我' : (role === 'teacher' ? '老师' : '小老师');
+    const who = role === 'child' ? '我' : (role === 'teacher' ? '老師' : '小老師');
     wrap.innerHTML =
       '<div><div class="who">' + who + '</div>' +
       '<div class="bubble"><span class="txt"></span>' +
-      (role === 'ai' ? ' <button class="read" title="听一遍">🔈</button>' : '') +
+      (role === 'ai' ? ' <button class="read" title="聽一遍">🔈</button>' : '') +
       '<div class="meta"></div></div></div>';
 
     const txtEl = wrap.querySelector('.txt');
     const metaEl = wrap.querySelector('.meta');
-    /* 老师在调试时才看得到「规则/模型 · 多少毫秒」，孩子那边保持干净 */
+    /* 老師在調試時纔看得到「規則/模型 · 多少毫秒」，孩子那邊保持乾淨 */
     if (DEBUG && meta) metaEl.textContent = meta;
 
     if (o.type && role === 'ai') J.typewriter(txtEl, text);
@@ -511,7 +522,7 @@
     const input = $('childInput');
     const text = input.value.trim();
     if (!text || !session) return;
-    if (paused) { addMsg('sys', '老师暂停了一下，我们等一等。'); return; }
+    if (paused) { addMsg('sys', '老師暫停了一下，我們等一等。'); return; }
     input.value = '';
     addMsg('child', text, '');
     J.sfx.send();
@@ -519,8 +530,8 @@
 
     let meta = '';
     if (r.mode === 'model') meta = '模型 · ' + r.latency + 'ms';
-    else if (r.downgraded) meta = '规则 · 已降级 · ' + r.latency + 'ms';
-    else meta = '规则 · ' + r.latency + 'ms';
+    else if (r.downgraded) meta = '規則 · 已降級 · ' + r.latency + 'ms';
+    else meta = '規則 · ' + r.latency + 'ms';
     addMsg('ai', r.text, meta, { type: true });
     paintBadge(r.mode);
     speak(r.text);
@@ -529,7 +540,7 @@
     if (r.flag === 'blocked' || r.flag === 'offtopic') J.sfx.oops();
 
     if (session.finished) {
-      addMsg('sys', '这个情境练完了，做得不错！可以换一个情境继续。');
+      addMsg('sys', '這個情境練完了，做得不錯！可以換一個情境繼續。');
       renderHints();
       saveRun();
       J.sfx.star();
@@ -554,12 +565,12 @@
 
   $('btnSend').addEventListener('click', send);
 
-  /* 语音输入：说一句，自动填进输入框并送出（剧情进行中） */
+  /* 語音輸入：說一句，自動填進輸入框並送出（劇情進行中） */
   if ($('btnMic')) {
     $('btnMic').addEventListener('click', async () => {
       const btn = $('btnMic');
       if (!Speech.supported) {
-        addMsg('sys', '这台设备的浏览器不支持语音输入，先用手打也可以。');
+        addMsg('sys', '這台設備的瀏覽器不支持語音輸入，先用手打也可以。');
         return;
       }
       if (btn.classList.contains('rec')) { Speech.stop(); return; }
@@ -571,14 +582,14 @@
       });
       btn.classList.remove('rec');
       if (!r.ok) {
-        if (r.reason === 'not-allowed') addMsg('sys', '需要麦克风权限，允许一次就可以。');
-        else if (r.reason === 'network' || r.reason === 'service-not-allowed') addMsg('sys', '语音输入需要连网，现在先用手打也可以。');
-        else if (r.reason === 'no-speech' || r.reason === 'aborted') addMsg('sys', '没听到，再说一次好吗？');
-        else addMsg('sys', '没有听清，再说一次好吗？');
+        if (r.reason === 'not-allowed') addMsg('sys', '需要麥克風權限，允許一次就可以。');
+        else if (r.reason === 'network' || r.reason === 'service-not-allowed') addMsg('sys', '語音輸入需要連網，現在先用手打也可以。');
+        else if (r.reason === 'no-speech' || r.reason === 'aborted') addMsg('sys', '沒聽到，再說一次好嗎？');
+        else addMsg('sys', '沒有聽清，再說一次好嗎？');
         return;
       }
       const text = (r.text || '').trim();
-      if (!text) { addMsg('sys', '没听清，再说一次好吗？'); return; }
+      if (!text) { addMsg('sys', '沒聽清，再說一次好嗎？'); return; }
       $('childInput').value = text;
       J.sfx.good();
       if ($('storyRun') && !$('storyRun').hidden && !paused) {
@@ -588,7 +599,7 @@
       }
     });
   }
-  /* 点一下场景文字，再听一遍（小朋友常要求重复） */
+  /* 點一下場景文字，再聽一遍（小朋友常要求重複） */
   if ($('stageScene')) {
     $('stageScene').addEventListener('click', () => {
       if (!session) return;
@@ -611,7 +622,7 @@
     startScript(session.scriptId);
   });
 
-  /* 练完的奖励画面：孩子看得懂的三颗星 + 两个选择，不写任何评语 */
+  /* 練完的獎勵畫面：孩子看得懂的三顆星 + 兩個選擇，不寫任何評語 */
   function showReward() {
     if (!session) return;
     const s = E.getScript(session.scriptId);
@@ -624,10 +635,10 @@
       '<div class="reward-card">' +
       '<div class="stars">⭐ ⭐ ⭐</div>' +
       '<h2>太棒了！</h2>' +
-      '<p>「' + escapeHtml(s ? s.title : '') + '」练完了</p>' +
+      '<p>「' + escapeHtml(s ? s.title : '') + '」練完了</p>' +
       '<div class="row">' +
-      '<button class="primary" id="rwAgain">再来一次</button>' +
-      '<button class="ghost" id="rwNext">换个情境</button>' +
+      '<button class="primary" id="rwAgain">再來一次</button>' +
+      '<button class="ghost" id="rwNext">換個情境</button>' +
       '</div></div>';
     document.body.appendChild(el);
 
@@ -664,7 +675,7 @@
   }
 
   /* =========================================================
-     绘画
+     繪畫
   ========================================================= */
   const pad = $('pad');
   const ctx = pad.getContext('2d');
@@ -818,9 +829,9 @@
   }
 
   const QA = [
-    (a, b, c) => '我看到你画了「' + a + '」和「' + b + '」，还有「' + c + '」。如果你就在旁边，你觉得他心里现在可能在想什么？',
-    (a, b, c) => '画得很清楚。你说这里有「' + a + '」，那旁边的「' + b + '」会让别人感觉怎么样呢？',
-    (a, b, c) => '好，画面里有「' + a + '」「' + b + '」「' + c + '」。如果在这张画上加一句话，你想让谁来说？说什么？'
+    (a, b, c) => '我看到你畫了「' + a + '」和「' + b + '」，還有「' + c + '」。如果你就在旁邊，你覺得他心裡現在可能在想什麼？',
+    (a, b, c) => '畫得很清楚。你說這裡有「' + a + '」，那旁邊的「' + b + '」會讓別人感覺怎麼樣呢？',
+    (a, b, c) => '好，畫面裡有「' + a + '」「' + b + '」「' + c + '」。如果在這張畫上加一句話，你想讓誰來說？說什麼？'
   ];
 
   $('btnAsk').addEventListener('click', () => {
@@ -831,15 +842,15 @@
     const box = $('askResult');
     box.hidden = false;
     box.innerHTML =
-      '<div class="q">小老师问：' + escapeHtml(q) + ' <button class="read" id="btnReadQ">🔈</button></div>' +
-      '<div class="slogan">这句可以说：<b>' + escapeHtml(slogan) + '</b> <button class="read" id="btnReadS">🔈</button></div>';
+      '<div class="q">小老師問：' + escapeHtml(q) + ' <button class="read" id="btnReadQ">🔈</button></div>' +
+      '<div class="slogan">這句可以說：<b>' + escapeHtml(slogan) + '</b> <button class="read" id="btnReadS">🔈</button></div>';
     $('btnReadQ').addEventListener('click', () => speak(q));
     $('btnReadS').addEventListener('click', () => speak(slogan));
 
     $('drillSentence').textContent = '「' + slogan + '」';
     $('drillOut').textContent = '';
     $('btnDrill').disabled = !Speech.supported;
-    $('btnDrill').textContent = Speech.supported ? '🎤 我来说一遍' : '🎤 本设备不支持语音识别';
+    $('btnDrill').textContent = Speech.supported ? '🎤 我來說一遍' : '🎤 本設備不支持語音識別';
     $('drillBox').hidden = false;
 
     speak(q);
@@ -848,15 +859,15 @@
   $('btnDrill').addEventListener('click', async () => {
     const target = C.slogans[currentScene.id] || '';
     const out = $('drillOut');
-    out.textContent = '在听……请说出上面这句话';
+    out.textContent = '在聽……請說出上面這句話';
     const r = await Speech.listen(target);
     if (!r.ok) {
-      out.textContent = '没有听清，再试一次好吗？';
+      out.textContent = '沒有聽清，再試一次好嗎？';
       return;
     }
     out.textContent = r.matched
-      ? '听到了：「' + r.text + '」 · 说得好，这一句你记住了'
-      : '听到了：「' + r.text + '」 · 再跟着读一遍试试';
+      ? '聽到了：「' + r.text + '」 · 說得好，這一句你記住了'
+      : '聽到了：「' + r.text + '」 · 再跟着讀一遍試試';
     if (r.matched) trackSpoken();
   });
 
@@ -873,27 +884,27 @@
     o.font = 'bold 30px "Microsoft YaHei",sans-serif';
     o.fillText('「' + (C.slogans[currentScene.id] || '') + '」', 36, pad.height + 44);
     const a = document.createElement('a');
-    a.download = '礼仪练习_' + currentScene.title + '.png';
+    a.download = '禮儀練習_' + currentScene.title + '.png';
     a.href = out.toDataURL('image/png');
     a.click();
   });
 
   /* =========================================================
-     成长档案
+     成長檔案
   ========================================================= */
-  const INTEREST_OPTS = ['球类', '画画', '音乐', '汽车', '动物', '数字', '绘本', '拼图'];
-  const SENS_OPTS = ['噪音', '人多', '被注视', '触摸', '变化'];
+  const INTEREST_OPTS = ['球類', '畫畫', '音樂', '汽車', '動物', '數字', '繪本', '拼圖'];
+  const SENS_OPTS = ['噪音', '人多', '被注視', '觸摸', '變化'];
 
   function initGrow() {
     let profile = Profile.load();
     let journal = Profile.listJournal();
 
     const bandLabel = (b) => ({
-      new: '第一次', practice: '练习中', support: '需支持', mastered: '已掌握'
+      new: '第一次', practice: '練習中', support: '需支持', mastered: '已掌握'
     }[b] || b);
-    const actLabel = (a) => ({ cards: '看图卡', story: '情景互动', draw: '绘画复习' }[a] || a);
+    const actLabel = (a) => ({ cards: '看圖卡', story: '情境互動', draw: '繪畫複習' }[a] || a);
 
-    /* --- 多选 chips --- */
+    /* --- 多選 chips --- */
     function buildChips(el, opts, getArr, max, labelOf) {
       el.innerHTML = '';
       opts.forEach(v => {
@@ -934,7 +945,7 @@
       return profile;
     }
 
-    /* --- 计划 --- */
+    /* --- 計劃 --- */
     function renderPlan() {
       const box = $('planList');
       const stats = Profile.stats();
@@ -944,8 +955,8 @@
       const head = document.createElement('p');
       head.className = 'panel-note';
       head.textContent = plan.lowMood
-        ? '最近几次情绪偏紧，时长已自动缩短，最后一天改成绘画。'
-        : '依据「最近两次的完成情况」排的，练完记一条就会跟着变。';
+        ? '最近幾次情緒偏緊，時長已自動縮短，最後一天改成繪畫。'
+        : '依據「最近兩次的完成情況」排的，練完記一條就會跟着變。';
       box.appendChild(head);
 
       plan.days.forEach(d => {
@@ -956,17 +967,17 @@
           '<span class="tt">' + escapeHtml(d.topicName) + '</span>' +
           '<span class="tag">' + bandLabel(d.band) + '</span></div>' +
           '<div class="meta">' + actLabel(d.activity) + ' · ' + d.minutes +
-          ' 分钟 · 提示卡 ' + d.hints + ' 张</div>' +
+          ' 分鐘 · 提示卡 ' + d.hints + ' 張</div>' +
           '<div class="why">' + escapeHtml(d.why) + '</div>' +
           '<ul>' + d.strategies.map(s => '<li>' + escapeHtml(s) + '</li>').join('') + '</ul>';
 
         const go = document.createElement('button');
         go.className = 'chip go';
         go.type = 'button';
-        go.textContent = d.activity === 'story' ? '开始这个情景' : (d.activity === 'draw' ? '去画画' : '看图卡');
+        go.textContent = d.activity === 'story' ? '開始這個情境' : (d.activity === 'draw' ? '去畫畫' : '看圖卡');
         go.addEventListener('click', () => {
           J.sfx.tap();
-          /* 顺手把「今天记一条」的主题设成这一天的主题，练完记起来只要两下 */
+          /* 順手把「今天記一條」的主題設成這一天的主題，練完記起來只要兩下 */
           const jr = $('jrTopic');
           if (jr && C.topics.some(t => t.id === d.topicId)) jr.value = d.topicId;
           if (d.activity === 'story' && d.scriptId) { showView('story'); startScript(d.scriptId); }
@@ -978,7 +989,7 @@
       });
     }
 
-    /* --- 记录 --- */
+    /* --- 記錄 --- */
     function fillJournalTopics() {
       const sel = $('jrTopic');
       const keep = sel.value;
@@ -996,13 +1007,13 @@
     function renderJournal() {
       const box = $('journalList');
       if (!journal.length) {
-        box.innerHTML = '<div class="t-empty">还没有记录。第一次记录之后，计划才会开始变化。</div>';
+        box.innerHTML = '<div class="t-empty">還沒有記錄。第一次記錄之後，計劃纔會開始變化。</div>';
         return;
       }
       box.innerHTML = journal.slice(0, 8).map(e => {
         const name = Plan.topicName(e.topicId);
-        const sup = e.support === 3 ? '独立' : (e.support === 2 ? '提示后' : '需支持');
-        const mood = e.mood === 3 ? '放松' : (e.mood === 2 ? '一般' : '紧张');
+        const sup = e.support === 3 ? '獨立' : (e.support === 2 ? '提示後' : '需支持');
+        const mood = e.mood === 3 ? '放鬆' : (e.mood === 2 ? '一般' : '緊張');
         return '<div class="jr"><span class="dt">' + e.date.slice(5) + '</span>' +
           '<span class="tag s' + e.support + '">' + name + ' · ' + sup + '</span>' +
           '<span class="tag">' + mood + '</span>' +
@@ -1010,15 +1021,15 @@
       }).join('');
     }
 
-    /* --- 周报 --- */
+    /* --- 週報 --- */
     function renderReport() {
       const r = Plan.report(profile, Profile.stats(), journal);
       const box = $('reportBox');
       if (!r.entries) {
-        box.innerHTML = '<div class="t-empty">这一周还没有记录。</div>';
+        box.innerHTML = '<div class="t-empty">這一週還沒有記錄。</div>';
         return;
       }
-      // 最近 7 天支持等级柱状
+      // 最近 7 天支持等級柱狀
       const days = [];
       for (let i = 6; i >= 0; i--) {
         const d = new Date(Date.now() - i * 864e5);
@@ -1032,15 +1043,15 @@
       const bars = days.map(d => {
         const h = d.avg ? Math.round(d.avg / 3 * 100) : 0;
         return '<i class="' + (d.avg >= 2.5 ? 'up' : '') + '" style="height:' + Math.max(h, 4) +
-          '%" title="' + d.key + ' 支持等级 ' + (d.avg ? d.avg.toFixed(1) : '无记录') + '"></i>';
+          '%" title="' + d.key + ' 支持等級 ' + (d.avg ? d.avg.toFixed(1) : '無記錄') + '"></i>';
       }).join('');
 
       box.innerHTML =
         '<div class="report-kpi">' +
-        '<div class="k"><b>' + r.days + '</b>天有练习</div>' +
-        '<div class="k"><b>' + r.entries + '</b>条记录</div>' +
-        '<div class="k"><b>' + (r.avgSupport ? r.avgSupport.toFixed(1) : '—') + '</b>平均支持等级</div>' +
-        '<div class="k"><b>' + r.topics.length + '</b>个主题</div>' +
+        '<div class="k"><b>' + r.days + '</b>天有練習</div>' +
+        '<div class="k"><b>' + r.entries + '</b>條記錄</div>' +
+        '<div class="k"><b>' + (r.avgSupport ? r.avgSupport.toFixed(1) : '—') + '</b>平均支持等級</div>' +
+        '<div class="k"><b>' + r.topics.length + '</b>個主題</div>' +
         '</div>' +
         '<div class="trend">' + bars + '</div>' +
         '<ul>' + r.advice.map(a => '<li>' + escapeHtml(a) + '</li>').join('') + '</ul>';
@@ -1059,8 +1070,8 @@
       refreshAll();
       J.sfx.good();
       const b = $('btnSaveProfile');
-      b.textContent = '已保存，计划已更新 ✓';
-      setTimeout(() => { b.textContent = '保存并生成一周计划'; }, 1800);
+      b.textContent = '已保存，計劃已更新 ✓';
+      setTimeout(() => { b.textContent = '保存並生成一週計劃'; }, 1800);
     });
 
     $('btnAddJournal').addEventListener('click', () => {
@@ -1077,8 +1088,8 @@
       refreshAll();
       J.sfx.good();
       const b = $('btnAddJournal');
-      b.textContent = '记下了 ✓ 计划已调整';
-      setTimeout(() => { b.textContent = '记下来'; }, 1800);
+      b.textContent = '記下了 ✓ 計劃已調整';
+      setTimeout(() => { b.textContent = '記下來'; }, 1800);
     });
 
     $('btnExportGrow').addEventListener('click', () => {
@@ -1092,7 +1103,7 @@
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = '个别化学习档案_' + new Date().toISOString().slice(0, 10) + '.json';
+      a.download = '個別化學習檔案_' + new Date().toISOString().slice(0, 10) + '.json';
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     });
@@ -1100,7 +1111,7 @@
     $('btnPrintGrow').addEventListener('click', () => window.print());
 
     $('btnResetGrow').addEventListener('click', () => {
-      if (!confirm('清空这个孩子的档案和全部记录？此操作不可撤销。')) return;
+      if (!confirm('清空這個孩子的檔案和全部記錄？此操作不可撤銷。')) return;
       try {
         localStorage.removeItem('liyi.profile.v1');
         localStorage.removeItem('liyi.journal.v1');
@@ -1117,7 +1128,7 @@
   }
 
   /* =========================================================
-     教师端
+     教師端
   ========================================================= */
   function initTeacher() {
     document.getElementById('childApp').hidden = true;
@@ -1137,7 +1148,7 @@
       const all = Records.list();
       const box = $('tRecords');
       if (!all.length) {
-        box.innerHTML = '<div class="t-empty">还没有记录。完成一次练习后会自动保存。</div>';
+        box.innerHTML = '<div class="t-empty">還沒有記錄。完成一次練習後會自動保存。</div>';
         $('tStats').innerHTML = '';
         return;
       }
@@ -1146,48 +1157,48 @@
         '<div class="h">' + Records.fmtTime(r.at) + '</div>' +
         '<div class="m"><b>' + escapeHtml(r.title) + '</b> · 完成 ' + r.done + '/' + r.total +
         ' · 提示 ' + r.hints + ' 次 · ' + r.seconds + ' 秒' +
-        (r.spoken ? ' · 跟读 ' + r.spoken + ' 次' : '') + '</div>' +
+        (r.spoken ? ' · 跟讀 ' + r.spoken + ' 次' : '') + '</div>' +
         '</div>').join('') +
-        '<div class="t-rec-note">共 ' + all.length + ' 条记录（只保存在本机）</div>';
+        '<div class="t-rec-note">共 ' + all.length + ' 條記錄（只保存在本機）</div>';
 
       const week = all.filter(r => Date.now() - r.at < 7 * 864e5);
       const rate = Math.round(all.reduce((s, r) => s + (r.total ? r.done / r.total : 0), 0) / all.length * 100);
       const secs = Math.round(all.reduce((s, r) => s + (r.seconds || 0), 0) / all.length);
       const arch = Plan.summaryLine(Profile.load(), Profile.stats(), Profile.listJournal());
       $('tStats').innerHTML =
-        '<span class="stat"><b>' + week.length + '</b> 次/本周</span>' +
+        '<span class="stat"><b>' + week.length + '</b> 次/本週</span>' +
         '<span class="stat"><b>' + rate + '%</b> 平均完成</span>' +
-        '<span class="stat"><b>' + secs + '</b> 秒平均用时</span>' +
+        '<span class="stat"><b>' + secs + '</b> 秒平均用時</span>' +
         '<span class="stat arch">' + escapeHtml(arch) + '</span>';
     }
     renderRecords();
 
     $('tCsv').addEventListener('click', () =>
-      download('礼仪练习记录.csv', Records.toCSV(), 'text/csv;charset=utf-8'));
+      download('禮儀練習記錄.csv', Records.toCSV(), 'text/csv;charset=utf-8'));
     $('tJson').addEventListener('click', () =>
-      download('礼仪练习记录.json', Records.toJSON(), 'application/json'));
+      download('禮儀練習記錄.json', Records.toJSON(), 'application/json'));
     $('tClear').addEventListener('click', () => {
-      if (!confirm('清空全部学习记录？此操作不可撤销。')) return;
+      if (!confirm('清空全部學習記錄？此操作不可撤銷。')) return;
       Records.clear();
       renderRecords();
     });
     $('tCopySummary').addEventListener('click', async () => {
       const lines = [].slice.call($('tSummary').querySelectorAll('li')).map(li => '· ' + li.textContent);
       if (!lines.length) return;
-      const text = '课堂小结\n' + lines.join('\n');
+      const text = '課堂小結\n' + lines.join('\n');
       const btn = $('tCopySummary');
       try {
         await navigator.clipboard.writeText(text);
-        btn.textContent = '已复制 ✓';
+        btn.textContent = '已複製 ✓';
       } catch (e) {
         const ta = document.createElement('textarea');
         ta.value = text;
         document.body.appendChild(ta);
         ta.select();
-        try { document.execCommand('copy'); btn.textContent = '已复制 ✓'; } catch (e2) {}
+        try { document.execCommand('copy'); btn.textContent = '已複製 ✓'; } catch (e2) {}
         document.body.removeChild(ta);
       }
-      setTimeout(() => { btn.textContent = '复制小结'; }, 1600);
+      setTimeout(() => { btn.textContent = '複製小結'; }, 1600);
     });
 
     const box = $('tScripts');
@@ -1196,11 +1207,11 @@
       b.className = 't-sc';
       b.dataset.id = s.id;
       b.innerHTML = '<div class="tt">' + s.icon + ' ' + s.title + '</div>' +
-        '<div class="gl">目标：' + s.goal + '</div>';
+        '<div class="gl">目標：' + s.goal + '</div>';
       b.addEventListener('click', () => {
         document.querySelectorAll('.t-sc').forEach(x => x.classList.toggle('is-on', x === b));
         post({ type: 'control', action: 'start', scriptId: s.id });
-        $('tConn').textContent = '已发送「' + s.title + '」到儿童端';
+        $('tConn').textContent = '已發送「' + s.title + '」到兒童端';
       });
       box.appendChild(b);
     });
@@ -1223,12 +1234,12 @@
       if (msg.type !== 'state') return;
       const s = msg.s;
       if (!s) {
-        $('tMirror').innerHTML = '<div class="t-empty">儿童端还没有开始练习。</div>';
+        $('tMirror').innerHTML = '<div class="t-empty">兒童端還沒有開始練習。</div>';
         return;
       }
-      $('tConn').textContent = '已连接 · ' + (s.finished ? '本轮已结束' : (s.paused ? '已暂停' : '进行中'));
+      $('tConn').textContent = '已連接 · ' + (s.finished ? '本輪已結束' : (s.paused ? '已暫停' : '進行中'));
       $('tMirror').innerHTML =
-        '<div class="t-item"><div class="h">第 ' + s.idx + ' / ' + s.total + ' 环节 · 目标：' +
+        '<div class="t-item"><div class="h">第 ' + s.idx + ' / ' + s.total + ' 環節 · 目標：' +
         escapeHtml(s.nodeGoal || s.goal) + '</div>' + escapeHtml(s.scene) + '</div>';
 
       const tl = $('tTimeline');
@@ -1239,11 +1250,11 @@
           const d = document.createElement('div');
           d.className = 't-item ' + (t.role === 'child' ? 'child' : 'ai');
           d.innerHTML =
-            '<div class="h">' + (t.role === 'child' ? '孩子' : '小老师') +
-            (t.intent ? ' · 意图：' + escapeHtml(t.intent) : '') +
-            (t.mode ? ' · ' + (t.mode === 'model' ? '模型' : '规则') : '') + '</div>' +
+            '<div class="h">' + (t.role === 'child' ? '孩子' : '小老師') +
+            (t.intent ? ' · 意圖：' + escapeHtml(t.intent) : '') +
+            (t.mode ? ' · ' + (t.mode === 'model' ? '模型' : '規則') : '') + '</div>' +
             escapeHtml(t.text) +
-            (t.flag ? '<div class="f">标记：' + escapeHtml(t.flag) + '</div>' : '');
+            (t.flag ? '<div class="f">標記：' + escapeHtml(t.flag) + '</div>' : '');
           tl.appendChild(d);
         });
         tl.scrollTop = tl.scrollHeight;
@@ -1258,7 +1269,7 @@
   }
 
   /* =========================================================
-     儿童端接收教师指令
+     兒童端接收教師指令
   ========================================================= */
   function setPaused(v, note) {
     paused = v;
@@ -1275,11 +1286,11 @@
     onMsg((msg) => {
       if (msg.type !== 'control') return;
       if (msg.action === 'start') { showView('story'); startScript(msg.scriptId); }
-      if (msg.action === 'pause') { setPaused(true, '老师暂停了一下，我们等一等。'); pushState(); }
-      if (msg.action === 'resume') { setPaused(false, '好的，我们继续。'); pushState(); }
+      if (msg.action === 'pause') { setPaused(true, '老師暫停了一下，我們等一等。'); pushState(); }
+      if (msg.action === 'resume') { setPaused(false, '好的，我們繼續。'); pushState(); }
       if (msg.action === 'reset') { startScript(session ? session.scriptId : C.scripts[0].id); }
       if (msg.action === 'takeover' && msg.text) {
-        addMsg('teacher', msg.text, '老师接管');
+        addMsg('teacher', msg.text, '老師接管');
         speak(msg.text);
         pushState();
       }
@@ -1287,7 +1298,7 @@
   }
 
   /* =========================================================
-     启动
+     啓動
   ========================================================= */
   if (isTeacher) {
     initTeacher();
@@ -1299,7 +1310,7 @@
     renderDrawScenes();
     renderTags();
     initGrow();
-    showView('cards');
+    showView(new URLSearchParams(location.search).get('view') || 'home');
     initChildSync();
 
     if (localStorage.getItem('liyi.onboard') !== '1') {
