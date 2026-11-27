@@ -1,7 +1,7 @@
-﻿/* 離線緩存：課堂斷網、平板安裝後照樣能用
+/* 離線緩存：課堂斷網、平板安裝後照樣能用
    改了前端文件記得把 VERSION 加一，否則瀏覽器還會用舊緩存。 */
 
-const VERSION = 'liyi-v23';
+const VERSION = 'liyi-v24';
 const SHELL = [
   './',
   'index.html',
@@ -77,7 +77,20 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // 靜態資源：先用緩存，同時後臺更新
+  const isCode = /\.(?:js|css|webmanifest)$/.test(url.pathname);
+
+  // 程式碼類（js/css）：先網絡。這樣修好的新版立刻生效，不會被舊緩存卡住
+  if (isCode) {
+    e.respondWith(
+      fetch(req).then((res) => {
+        if (res && res.ok) caches.open(VERSION).then((c) => c.put(req, res.clone()));
+        return res;
+      }).catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  // 圖片等資源：先用緩存，同時後臺更新
   e.respondWith(
     caches.match(req).then((hit) => {
       const net = fetch(req).then((res) => {

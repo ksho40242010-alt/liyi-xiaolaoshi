@@ -456,5 +456,16 @@
     });
   }
 </script>
+<script>
+  /* 兜底：如果主程式沒載成功（老瀏覽器、語法不兼容、舊緩存），至少告訴使用者並給一個重新整理 */
+  setTimeout(function () {
+    if (window.__liyiBooted) return;
+    var d = document.createElement('div');
+    d.className = 'boot-warn';
+    d.innerHTML = '<span>頁面沒有正常載入</span><button type="button">重新整理</button>';
+    d.querySelector('button').onclick = function () { location.reload(); };
+    document.body.appendChild(d);
+  }, 3500);
+</script>
 </body>
 </html>

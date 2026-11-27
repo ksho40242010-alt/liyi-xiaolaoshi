@@ -1456,4 +1456,5 @@
       localStorage.setItem('liyi.onboard', '1');
     });
   }
+  window.__liyiBooted = true;
 })();

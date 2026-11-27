@@ -457,7 +457,8 @@ window.Engine = (function () {
   function shorten(s, max) {
     const t = String(s || '').replace(/\s+/g, '').trim();
     if (t.length <= max) return t;
-    let parts = t.split(/(?<=[。！？])/);
+    /* 不用 lookbehind：老版 WeChat / iOS Safari 會直接語法錯誤，整個 App 點不動 */
+    let parts = (t.match(/[^。！？]*[。！？]|[^。！？]+$/g) || [t]);
     /* 開頭如果是「不可以。」「要。」這種光禿禿的判斷，先拿掉，留具體做法 */
     if (parts.length > 1 && parts[0].length <= 4) parts = parts.slice(1);
     let out = '';
