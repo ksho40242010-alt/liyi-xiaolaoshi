@@ -451,6 +451,8 @@ window.Engine = (function () {
   function chatEndpoint(base) {
     let b = baseUrl(base).replace(/\/chat\/completions$/, '').replace(/\/messages$/, '');
     if (/^https?:\/\/api\.openai\.com$/.test(b)) b += '/v1';
+    /* 華為雲 MaaS 用 /v2；若只填域名，自動補上 */
+    if (/^https?:\/\/api\.modelarts-maas\.com$/.test(b)) b += '/v2';
     return b;
   }
 
@@ -519,15 +521,14 @@ window.Engine = (function () {
         stream: false
       };
       const headers = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + cfg.key };
-      let res = await fetch(base + '/chat/completions', {
-        method: 'POST', headers: headers, body: JSON.stringify(body), signal: ctrl.signal
-      });
-      /* 有些代理只需要 /v1 前綴；404 時自動再試一次，避免使用者填錯 */
-      if (res.status === 404 && !/\/v1$/.test(base)) {
-        const res2 = await fetch(base + '/v1/chat/completions', {
+      const bases = [base];
+      if (!/\/v\d+$/.test(base)) bases.push(base + '/v1', base + '/v2');
+      let res = null;
+      for (let i = 0; i < bases.length; i++) {
+        res = await fetch(bases[i] + '/chat/completions', {
           method: 'POST', headers: headers, body: JSON.stringify(body), signal: ctrl.signal
         });
-        if (res2.ok) res = res2;
+        if (res.ok || res.status !== 404) break;
       }
       if (!res.ok) await httpError(res);
       const d = await res.json();

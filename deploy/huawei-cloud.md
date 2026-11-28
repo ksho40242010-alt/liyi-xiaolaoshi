@@ -21,7 +21,7 @@ Key 只在服务器环境变量里，浏览器永远拿不到；所有设备打�
 
 ModelArts Studio → 在线推理 → 调用指南：
 
-- `MAAS_BASE_URL`：OpenAI 兼容的 Base URL（以控制台显示为准，通常以 `/v1` 结尾）
+- `MAAS_BASE_URL`：OpenAI 兼容的 Base URL（华为云 MaaS 用 `/v2`，例如 `https://api.modelarts-maas.com/v2`）
 - `MAAS_API_KEY`：调用密钥
 - `MAAS_MODEL`：模型名称（以控制台「模型名称」为准）
 
@@ -44,10 +44,10 @@ node -v   # 应该是 v24.x
 cat > .env <<'EOF'
 HOST=0.0.0.0
 PORT=7860
-MAAS_BASE_URL=https://你的-MaaS-Base-URL/v1
+MAAS_BASE_URL=https://api.modelarts-maas.com/v2
 MAAS_API_KEY=你的Key
-MAAS_MODEL=你的模型名
-MAAS_TIMEOUT_MS=15000
+MAAS_MODEL=deepseek-v4.1-flash-1017
+MAAS_TIMEOUT_MS=20000
 EOF
 chmod 600 .env
 ```

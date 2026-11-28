@@ -53,7 +53,7 @@ node test_persona.js   # 检查两端人格是否一致、输出清洗是否生�
 
 - DeepSeek、Google Gemini（OpenAI 兼容端點）：可直接連。
 - OpenAI、Anthropic：瀏覽器直連會被 CORS 擋住，請用伺服器代理（`server.js` / 華為雲）或代理端點。
-- 華為雲 MaaS：多數是 OpenAI 兼容；若控制台端點不允許 CORS，同樣走伺服器代理。
+- 華為雲 MaaS：Base URL 用 `https://api.modelarts-maas.com/v2`，模型例如 `deepseek-v4.1-flash-1017`；瀏覽器直連會被 CORS 擋，請走伺服器代理。
 
 設定頁的「測試連線」會區分 Key 錯、模型名錯、CORS 被擋等情況。
 

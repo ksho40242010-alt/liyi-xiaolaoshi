@@ -797,6 +797,7 @@
   /* 連線設定（老師用） */
   const API_PRESETS = {
     deepseek: { provider: 'openai', base: 'https://api.deepseek.com', model: 'deepseek-chat' },
+    huawei: { provider: 'openai', base: 'https://api.modelarts-maas.com/v2', model: 'deepseek-v4.1-flash-1017' },
     openai: { provider: 'openai', base: 'https://api.openai.com/v1', model: 'gpt-4o-mini' },
     gemini: { provider: 'openai', base: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-2.0-flash' },
     anthropic: { provider: 'anthropic', base: 'https://api.anthropic.com', model: 'claude-3-5-sonnet-latest' }
