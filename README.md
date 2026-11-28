@@ -38,6 +38,25 @@ HOST=0.0.0.0 PORT=7860 node server.js
 node test_persona.js   # 检查两端人格是否一致、输出清洗是否生效
 ```
 
+## 插圖與 AI 新情境
+
+- 情境圖、圖卡、對話氣泡都會按內容配圖，圖片存在 `public/assets/irasutoya/`。
+- 來源與授權逐張列在 `public/assets/irasutoya/CREDITS.md`（いらすとや，非商業教育用途；商用 21 點以上需另行授權）。
+- 有模型時，情境頁可按「✨ 讓小禮想一個新情境」，由模型生成新場景；離線時仍用內建 24 個圖卡 + 10 個情境（共 34 個）。
+- 每句小禮的回覆都會按語意換一張圖；同一標籤連續出現時會自動換鄰近標籤，避免重複。
+
+## API 兼容性
+
+設定頁支持 OpenAI 兼容與 Anthropic 兩種協議，並有 DeepSeek / OpenAI / Gemini / Claude 快速預設。
+
+瀏覽器直連能否成功，取決於供應商是否允許 CORS：
+
+- DeepSeek、Google Gemini（OpenAI 兼容端點）：可直接連。
+- OpenAI、Anthropic：瀏覽器直連會被 CORS 擋住，請用伺服器代理（`server.js` / 華為雲）或代理端點。
+- 華為雲 MaaS：多數是 OpenAI 兼容；若控制台端點不允許 CORS，同樣走伺服器代理。
+
+設定頁的「測試連線」會區分 Key 錯、模型名錯、CORS 被擋等情況。
+
 **平板/断网都能用**：已加 PWA。用 Chrome 打开后地址栏右侧可「安装」，装到平板桌面后即使
 机房断网也能照常打开（Service Worker 会缓存首屏、样式、脚本和 15 张配图）。
 改了前端文件记得把 `public/sw.js` 里的 `VERSION` 加一，否则浏览器还认旧缓存。

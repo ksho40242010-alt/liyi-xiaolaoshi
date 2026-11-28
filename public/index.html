@@ -58,22 +58,22 @@
 
     <div class="entry-grid">
       <button class="entry" data-go="cards">
-        <span class="e-ico">📚</span>
+        <span class="e-ico"><img src="assets/irasutoya/greet.png" alt="" loading="lazy"></span>
         <span><h3>生活禮儀圖卡學習</h3><p>看圖學習 · 語音示範 · 日常禮儀</p></span>
         <span class="e-arrow">→</span>
       </button>
       <button class="entry" data-go="story">
-        <span class="e-ico">🎭</span>
+        <span class="e-ico"><img src="assets/irasutoya/play.png" alt="" loading="lazy"></span>
         <span><h3>AI 情境互動</h3><p>進入故事 · 角色互動 · 小挑戰</p></span>
         <span class="e-arrow">→</span>
       </button>
       <button class="entry" data-go="draw">
-        <span class="e-ico">🎨</span>
+        <span class="e-ico"><img src="assets/irasutoya/draw.png" alt="" loading="lazy"></span>
         <span><h3>創意繪畫互動區</h3><p>情境範本 · 自由繪畫 · 表達想象</p></span>
         <span class="e-arrow">→</span>
       </button>
       <button class="entry" data-go="chat">
-        <span class="e-ico">💬</span>
+        <span class="e-ico"><img src="assets/irasutoya/hello.png" alt="" loading="lazy"></span>
         <span><h3>同小禮傾偈</h3><p>想問什麼都可以 · 先查知識庫 · 再用 AI</p></span>
         <span class="e-arrow">→</span>
       </button>
@@ -121,6 +121,10 @@
       <h1>選一個情境，和小明一起練習</h1>
       <p class="sub">每次練習 2–3 分鐘。想不出來的時候，可以點下面的提示卡。</p>
       <div class="script-grid" id="scriptGrid"></div>
+      <div class="ai-scene-cta">
+        <button class="primary" id="btnAiScene" type="button">✨ 讓小禮想一個新情境</button>
+        <span id="aiSceneNote">需要先連線模型；離線時用內建 34 個情境</span>
+      </div>
     </div>
 
     <div class="story-run" id="storyRun" hidden>
@@ -159,6 +163,11 @@
       <p class="sub">有網路時，小禮會用模型回答；沒網路時，就只用已經下載的小知識庫。兩種都會用最簡單的話說。</p>
     </div>
 
+    <div class="ai-scene-banner" id="aiSceneBanner" hidden>
+      <div class="ai-scene-txt"><b id="aiSceneTitle"></b><span id="aiSceneGoal"></span></div>
+      <button class="ghost" id="btnAiSceneEnd" type="button">結束情境</button>
+    </div>
+
     <div class="chat" id="freeChatLog" role="log" aria-live="polite" aria-label="對話記錄"></div>
 
     <div class="hintbar" id="freeHints"></div>
@@ -176,6 +185,21 @@
     <div class="api-box" id="apiBox" hidden>
       <h3>小禮的腦袋從哪裡來</h3>
       <p class="panel-note">有網路：用 DeepSeek 模型回答（先參考小知識庫）。沒網路：只用已下載的知識庫回答。</p>
+      <label class="field">模型供應商
+        <select id="apiProvider">
+          <option value="openai">OpenAI 兼容（DeepSeek／華為雲 MaaS／多數模型）</option>
+          <option value="anthropic">Anthropic Claude</option>
+        </select>
+      </label>
+      <label class="field">快速預設
+        <select id="apiPreset">
+          <option value="">自訂</option>
+          <option value="deepseek">DeepSeek</option>
+          <option value="openai">OpenAI</option>
+          <option value="gemini">Google Gemini（OpenAI 兼容）</option>
+          <option value="anthropic">Anthropic Claude</option>
+        </select>
+      </label>
       <label class="field">API Base
         <input id="apiBase" placeholder="https://api.deepseek.com">
       </label>
@@ -192,7 +216,8 @@
         </label>
       </details>
       <p class="disclaim">Key 只存在這台裝置的瀏覽器，不會寫進網站，也不會上傳到別的地方；換一台裝置要重新貼一次。
-        如果要在很多台裝置上共用、又不想每台貼 Key，就填代理端點。</p>
+        華為雲 MaaS：Base URL、模型名稱請從 ModelArts Studio 的「調用指南」複製，多數是 OpenAI 兼容格式。
+        如果服務不允許瀏覽器直連（出現 CORS 錯誤），改用代理端點。</p>
       <div class="t-sum-actions">
         <button class="primary" id="btnApiSave" type="button">儲存</button>
         <button class="ghost" id="btnApiTest" type="button">測試連線</button>
@@ -449,6 +474,7 @@
 <script src="js/anim.js"></script>
 <script src="js/play.js"></script>
 <script src="js/persona.js"></script>
+<script src="js/scene-art.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/speech.js"></script>
 <script src="js/records.js"></script>

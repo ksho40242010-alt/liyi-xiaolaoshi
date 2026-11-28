@@ -59,6 +59,36 @@
     '這個話題我不太會，我們換一個好嗎？'
   ];
 
+  const SCENE_TAGS = [
+    'greet', 'play', 'share', 'wait', 'table', 'bus', 'quiet', 'wash',
+    'cough', 'crosswalk', 'school', 'ask', 'comfort', 'sorry', 'thanks',
+    'draw', 'happy', 'sad', 'angry', 'scared'
+  ];
+
+  const SCENE_DESIGN_SYSTEM = [
+    '你是兒童禮儀課程設計者，服務 5 到 10 歲、可能有特殊教育需要的兒童。',
+    '設計一個 2 到 3 分鐘、可以在對話裡練習的生活禮儀情境。',
+    '只輸出一個 JSON 物件，不要 markdown、不要解釋。',
+    'JSON 欄位：title（12 字內）、scene（60 字內，具體場景）、goal（20 字內）、opener（小禮第一句，30 字內）、tag（從指定清單選一個）。',
+    'tag 清單：' + SCENE_TAGS.join(', '), '', '規則：',
+    '- 情境要具體、生活化，不要危險、血腥、色情、政治。',
+    '- 不要貼標籤、不要測驗孩子。',
+    '- 開場要讓孩子知道現在發生什麼，並用一個二選一問題邀請他回應。',
+    '- opener 要用第二人稱對孩子說，不要寫成「小禮想…他該…」。'
+  ].join('\n');
+
+  const SCENE_PROMPT = '請生成一個新的生活禮儀情境。主題不要和「打招呼、一起玩、分享、排隊、吃飯、巴士、圖書館、洗手、咳嗽、過馬路、學校、舉手、安慰、道歉、道謝、畫畫」完全重複，可以換一個角度或場合。';
+
+  function SCENE_ROLEPLAY(title, scene, goal, tag) {
+    return CORE +
+      '\n\n現在進行一個即興情境，請一直留在情境裡。' +
+      '\n情境名稱：' + String(title || '') +
+      '\n場景：' + String(scene || '') +
+      '\n這一輪想練習：' + String(goal || '') +
+      '\n畫面標籤：' + String(tag || 'play') +
+      '\n一次只回一句話，先接住孩子，再用二選一問題把情境往下帶。';
+  }
+
   function isBlocked(text) {
     const t = String(text == null ? '' : text).toLowerCase();
     return BLOCK_WORDS.some(function (w) { return t.indexOf(w) >= 0; });
@@ -73,6 +103,7 @@
     t = t.replace(/^(作為一個?(人工智能|AI|語言模型)[，,。：:\s]*)/i, '');
     t = t.replace(/^(當然可以|沒問題)[，,！!。：:\s]*/i, '');
     t = t.replace(/^小禮[：:]\s*/, '');
+    t = t.replace(/^[（(][^）)]{1,12}[）)]\s*/, '');
 
     // 去掉表情符號（常見區段）與多餘空白
     t = t.replace(/[\u2600-\u27BF\uD83C-\uDBFF\uDC00-\uDFFF]/g, '');
@@ -108,6 +139,10 @@
     BLOCK_WORDS: BLOCK_WORDS,
     SAFE_REFUSE: SAFE_REFUSE,
     SAFE_REFUSE_LINES: SAFE_REFUSE_LINES,
+    SCENE_TAGS: SCENE_TAGS,
+    SCENE_DESIGN_SYSTEM: SCENE_DESIGN_SYSTEM,
+    SCENE_PROMPT: SCENE_PROMPT,
+    SCENE_ROLEPLAY: SCENE_ROLEPLAY,
     isBlocked: isBlocked,
     cleanReply: cleanReply
   };

@@ -591,3 +591,46 @@ h1,h2,h3,.brand,.card .nm,.script-card .tt,.modal-sentence,.reward-card h2,
   min-height:40px; padding:0 16px; border-radius:12px; border:none;
   background:#B8CFAD; color:#333F2A; font-weight:600; font-family:inherit; cursor:pointer;
 }
+
+/* ---------- いらすとや 插圖層 ---------- */
+.entry .e-ico img{width:38px; height:38px; object-fit:contain; display:block}
+.card .ico{display:flex; align-items:center; gap:8px}
+.card .ico-art{margin-left:auto; width:58px; height:58px; object-fit:contain; opacity:.96}
+.sc-art{background:#FFF9EC; border:1px solid var(--line); border-radius:14px; padding:6px; margin-bottom:10px; text-align:center}
+.sc-art img{height:108px; max-width:100%; object-fit:contain}
+.stage-props{align-items:center; justify-content:center}
+.stage-art{width:118px; max-height:118px; object-fit:contain; filter:drop-shadow(0 6px 12px rgba(96,74,52,.12))}
+.msg-art{
+  flex:0 0 auto; width:84px; height:84px; border-radius:18px;
+  background:#FFFDF8; border:1px solid var(--line); padding:4px;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 6px 16px rgba(96,74,52,.10);
+}
+.msg-art img{max-width:100%; max-height:100%; object-fit:contain}
+.msg.ai .msg-art{margin-top:18px}
+
+@media (max-width:768px){
+  .entry .e-ico img{width:34px; height:34px}
+  .card .ico-art{width:48px; height:48px}
+  .sc-art img{height:92px}
+  .stage-art{width:96px; max-height:96px}
+  .msg-art{width:66px; height:66px; border-radius:15px; padding:3px}
+  .msg.ai .msg-art{margin-top:16px}
+}
+@media (max-width:420px){
+  .msg-art{width:58px; height:58px}
+  .stage-art{width:84px; max-height:84px}
+  .stage-scene{padding-right:96px}
+}
+.api-test{white-space:pre-line; word-break:break-word}
+.ai-scene-cta{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:18px}
+.ai-scene-cta span{color:var(--muted); font-size:.85em}
+.ai-scene-banner{
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  max-width:840px; margin:12px auto 0; padding:12px 16px;
+  background:#EDF8E8; border:1px solid #CFE3C8; border-radius:16px;
+}
+.ai-scene-banner[hidden]{display:none}
+.ai-scene-txt{flex:1; min-width:180px; color:#3F6B43}
+.ai-scene-txt b{display:block; font-size:.98em}
+.ai-scene-txt span{font-size:.84em; color:#5B7A5E}

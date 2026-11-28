@@ -448,24 +448,88 @@ window.Engine = (function () {
   }
 
   /* 直連供應商（DeepSeek 已允許瀏覽器跨域）。Key 只存在這台裝置的 localStorage。 */
-  async function callDirect(cfg, messages, opts) {
+  function chatEndpoint(base) {
+    let b = baseUrl(base).replace(/\/chat\/completions$/, '').replace(/\/messages$/, '');
+    if (/^https?:\/\/api\.openai\.com$/.test(b)) b += '/v1';
+    return b;
+  }
+
+  async function httpError(res) {
+    let body = '';
+    try { body = await res.text(); } catch (e) { }
+    body = String(body || '').replace(/\s+/g, ' ').slice(0, 180);
+    const err = new Error('HTTP ' + res.status + (body ? ' · ' + body : ''));
+    err.status = res.status;
+    err.body = body;
+    throw err;
+  }
+
+  async function callAnthropic(cfg, messages, opts) {
     const o = opts || {};
     const ctrl = new AbortController();
     const timer = setTimeout(function () { ctrl.abort(); }, o.timeoutMs || 12000);
     try {
-      const res = await fetch(baseUrl(cfg.base) + '/chat/completions', {
+      const system = messages.filter(function (m) { return m.role === 'system'; })
+        .map(function (m) { return String(m.content || ''); }).join('\n\n');
+      const msgs = messages.filter(function (m) { return m.role !== 'system'; })
+        .map(function (m) { return { role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.content || '') }; });
+      const base = baseUrl(cfg.base).replace(/\/messages$/, '').replace(/\/v1$/, '');
+      const res = await fetch(base + '/v1/messages', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + cfg.key },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': cfg.key,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
         body: JSON.stringify({
-          model: cfg.model || 'deepseek-chat',
-          messages: messages,
-          temperature: typeof o.temperature === 'number' ? o.temperature : 0.4,
+          model: cfg.model || 'claude-3-5-sonnet-latest',
+          system: system || undefined,
+          messages: msgs,
           max_tokens: o.maxTokens || 120,
-          stream: false
+          temperature: typeof o.temperature === 'number' ? o.temperature : 0.4
         }),
         signal: ctrl.signal
       });
-      if (!res.ok) throw new Error('http ' + res.status);
+      if (!res.ok) await httpError(res);
+      const d = await res.json();
+      return (d.content || []).filter(function (c) { return c.type === 'text'; })
+        .map(function (c) { return c.text; }).join('').trim();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function callDirect(cfg, messages, opts) {
+    const o = opts || {};
+    const provider = String(cfg.provider || '').toLowerCase();
+    if (provider === 'anthropic' || /anthropic\.com/.test(String(cfg.base || ''))) {
+      return callAnthropic(cfg, messages, o);
+    }
+
+    const ctrl = new AbortController();
+    const timer = setTimeout(function () { ctrl.abort(); }, o.timeoutMs || 12000);
+    try {
+      let base = chatEndpoint(cfg.base);
+      const body = {
+        model: cfg.model || 'deepseek-chat',
+        messages: messages,
+        temperature: typeof o.temperature === 'number' ? o.temperature : 0.4,
+        max_tokens: o.maxTokens || 120,
+        stream: false
+      };
+      const headers = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + cfg.key };
+      let res = await fetch(base + '/chat/completions', {
+        method: 'POST', headers: headers, body: JSON.stringify(body), signal: ctrl.signal
+      });
+      /* 有些代理只需要 /v1 前綴；404 時自動再試一次，避免使用者填錯 */
+      if (res.status === 404 && !/\/v1$/.test(base)) {
+        const res2 = await fetch(base + '/v1/chat/completions', {
+          method: 'POST', headers: headers, body: JSON.stringify(body), signal: ctrl.signal
+        });
+        if (res2.ok) res = res2;
+      }
+      if (!res.ok) await httpError(res);
       const d = await res.json();
       const ch = (d.choices && d.choices[0]) || {};
       return String((ch.message && ch.message.content) || '').trim();
@@ -474,15 +538,26 @@ window.Engine = (function () {
     }
   }
 
+  function apiHint(e) {
+    if (!e) return '';
+    if (e.name === 'AbortError') return '逾時：模型沒有在時限內回應';
+    if (e instanceof TypeError) return '可能是這個服務不允許瀏覽器直連（CORS）；請改用代理端點，或把 Key 放伺服器';
+    if (e.status === 401 || e.status === 403) return 'Key 不對，或這個 Key 沒有該模型的權限';
+    if (e.status === 404) return 'Base URL 或模型名稱不對；華為雲請從 ModelArts Studio 調用指南複製';
+    if (e.status === 400) return '模型名稱或參數不對，看上面的錯誤內容';
+    if (e.status === 429) return '額度用完或請求太頻繁';
+    return '';
+  }
+
   async function testApi() {
     const cfg = apiCfg();
     if (!cfg.key || !cfg.base) return { ok: false, error: '請先填 API Base 和 Key' };
     if (!isOnline()) return { ok: false, error: '目前沒有網路' };
     try {
-      const text = await callDirect(cfg, [{ role: 'user', content: '回覆兩個字：你好' }], { timeoutMs: 10000, maxTokens: 10, temperature: 0 });
+      const text = await callDirect(cfg, [{ role: 'user', content: '回覆兩個字：你好' }], { timeoutMs: 12000, maxTokens: 12, temperature: 0 });
       return { ok: !!text, text: text, error: text ? '' : '沒有回覆' };
     } catch (e) {
-      return { ok: false, error: (e && e.message) || '連線失敗' };
+      return { ok: false, error: (e && e.message) || '連線失敗', hint: apiHint(e) };
     }
   }
 
@@ -632,6 +707,7 @@ window.Engine = (function () {
 
     /* 2) 模型：優先用設定的代理端點，其次直連，最後本地服務 */
     const cfg = apiCfg();
+    const sys = (o.system ? String(o.system) : FREE_SYS);
     let reply = '';
     let used = 'none';
     try {
@@ -641,7 +717,7 @@ window.Engine = (function () {
         const res = await fetch(cfg.endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ mode: 'free', childInput: input, history: (o.history || []).slice(-6) })
+          body: JSON.stringify({ mode: 'free', childInput: input, history: (o.history || []).slice(-6), system: o.system || undefined })
         });
         if (res.ok) {
           const d = await res.json();
@@ -652,10 +728,10 @@ window.Engine = (function () {
         const hist = (o.history || []).slice(-6).map(function (h) {
           return { role: h.role === 'assistant' ? 'assistant' : 'user', content: String(h.content || '') };
         });
-        reply = await callDirect(cfg, [{ role: 'system', content: FREE_SYS }].concat(hist, [{ role: 'user', content: input }]), { timeoutMs: 12000, maxTokens: 120, temperature: 0.4 });
+        reply = await callDirect(cfg, [{ role: 'system', content: sys }].concat(hist, [{ role: 'user', content: input }]), { timeoutMs: 12000, maxTokens: 120, temperature: 0.4 });
         if (reply) used = 'direct';
       } else if (!staticMode) {
-        const d = await askModel({ mode: 'free', childInput: input }, 6000);
+        const d = await askModel({ mode: 'free', childInput: input, system: o.system || undefined }, 6000);
         reply = String(d.reply || '').trim();
         if (reply) used = 'model';
       }
@@ -666,10 +742,62 @@ window.Engine = (function () {
     return { text: pick(FREE_FALLBACK, 'free_fallback'), source: 'fallback', latency: Date.now() - t0 };
   }
 
+  function parseScene(text) {
+    let t = String(text || '').replace(/```json/gi, '').replace(/```/g, '').trim();
+    const a = t.indexOf('{'), b = t.lastIndexOf('}');
+    if (a < 0 || b <= a) return null;
+    let o;
+    try { o = JSON.parse(t.slice(a, b + 1)); } catch (e) { return null; }
+    const title = String(o.title || '').trim().slice(0, 20);
+    const scene = String(o.scene || '').trim().slice(0, 100);
+    const goal = String(o.goal || '').trim().slice(0, 30);
+    let opener = String(o.opener || '').trim().slice(0, 60);
+    let tag = String(o.tag || '').trim();
+    const tags = (P && P.SCENE_TAGS) || [];
+    if (!tag || (tags.length && tags.indexOf(tag) < 0)) tag = 'play';
+    if (!title || !scene || !opener) return null;
+    if (P && P.cleanReply) opener = P.cleanReply(opener, 60) || opener;
+    const system = (P && P.SCENE_ROLEPLAY) ? P.SCENE_ROLEPLAY(title, scene, goal, tag)
+      : (FREE_SYS + '\n\n現在進行情境：' + scene + '\n目標：' + goal);
+    return { ok: true, title: title, scene: scene, goal: goal, opener: opener, tag: tag, system: system };
+  }
+
+  async function generateScene() {
+    const cfg = apiCfg();
+    if (!isOnline()) return { ok: false, error: 'offline' };
+    const sys = (P && P.SCENE_DESIGN_SYSTEM) || '你是兒童禮儀課程設計者。只輸出 JSON：title, scene, goal, opener, tag。';
+    const prompt = (P && P.SCENE_PROMPT) || '請生成一個新的生活禮儀情境。';
+    let text = '';
+    try {
+      if (cfg.endpoint) {
+        const res = await fetch(cfg.endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode: 'scene' })
+        });
+        if (res.ok) { const d = await res.json(); text = String(d.reply || '').trim(); }
+      } else if (directReady(cfg)) {
+        text = await callDirect(cfg, [
+          { role: 'system', content: sys },
+          { role: 'user', content: prompt }
+        ], { timeoutMs: 15000, maxTokens: 400, temperature: 0.8 });
+      } else if (!staticMode) {
+        const d = await askModel({ mode: 'scene' }, 15000);
+        text = String(d.reply || '').trim();
+      } else {
+        return { ok: false, error: 'no-model' };
+      }
+    } catch (e) {
+      return { ok: false, error: (e && e.message) || 'failed' };
+    }
+    return parseScene(text) || { ok: false, error: 'bad-json', raw: String(text || '').slice(0, 200) };
+  }
+
   return {
     classify: classify, createSession: createSession, getScript: getScript,
     nodeOf: nodeOf, reply: reply, summary: summary,
-    freeChat: freeChat, apiCfg: apiCfg, setApiCfg: setApiCfg, PERSONA: PERSONA,
+    freeChat: freeChat, generateScene: generateScene,
+    apiCfg: apiCfg, setApiCfg: setApiCfg, PERSONA: PERSONA,
     testApi: testApi, isOnline: isOnline, directReady: directReady,
     forceRuleMode: forceRuleMode, setStatic: setStatic, state: state
   };

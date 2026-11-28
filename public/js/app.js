@@ -156,8 +156,10 @@
     C.topics.filter(t => levelFilter === 'all' || t.level === levelFilter).forEach(t => {
       const b = document.createElement('button');
       b.className = 'card';
+      const a = window.SceneArt ? SceneArt.forTopic(t.name) : null;
       b.innerHTML =
-        '<span class="ico"><img src="assets/icons/' + t.id + '.svg" alt="" loading="lazy"></span>' +
+        '<span class="ico"><img src="assets/icons/' + t.id + '.svg" alt="" loading="lazy">' +
+        (a ? '<img class="ico-art" src="' + a.src + '" alt="' + a.alt + '" loading="lazy">' : '') + '</span>' +
         '<span class="lvl ' + t.level.toLowerCase() + '">' + (t.level === 'P0' ? '先學' : '進階') + '</span>' +
         '<span class="nm">' + t.name + '</span>' +
         '<span class="sen">' + t.sentence + '</span>';
@@ -398,8 +400,9 @@
     C.scripts.forEach(s => {
       const b = document.createElement('button');
       b.className = 'script-card';
+      const a = window.SceneArt ? SceneArt.forScript(s.id) : null;
       b.innerHTML =
-        '<div class="ico"><img src="assets/icons/sc-' + s.id + '.svg" alt="" loading="lazy"></div>' +
+        (a ? '<div class="sc-art"><img src="' + a.src + '" alt="' + a.alt + '" loading="lazy"></div>' : '') +
         '<div class="tt">' + s.title + '</div>' +
         '<div class="gl">目標：' + s.goal + '</div>' +
         '<div class="mt">約 ' + s.minutes + ' 分鐘 · ' + Object.keys(s.nodes).length + ' 個環節</div>';
@@ -425,6 +428,7 @@
   function startScript(id) {
     session = E.createSession(id);
     if (!session) return;
+    lastArtTag = '';
     J.sfx.open();
     setPaused(false);
     runStartedAt = Date.now();
@@ -455,6 +459,13 @@
       box.className = 'stage-props';
       box.setAttribute('aria-hidden', 'true');
       stage.appendChild(box);
+    }
+    if (window.SceneArt) {
+      const a = SceneArt.forScript(scriptId);
+      if (box.getAttribute('data-tag') === a.tag) return;
+      box.setAttribute('data-tag', a.tag);
+      box.innerHTML = '<img class="stage-art" src="' + a.src + '" alt="' + a.alt + '" loading="lazy">';
+      return;
     }
     const props = SCENE_PROPS[scriptId] || ['✨'];
     box.innerHTML = props.map((p, i) => '<span style="--i:' + i + '">' + p + '</span>').join('');
@@ -502,12 +513,20 @@
     if (withPulse && bar.firstChild) J.pulse(bar.firstChild);
   }
 
+  let lastArtTag = '';
+
   function addMsg(role, text, meta, opts) {
     const o = opts || {};
     const wrap = document.createElement('div');
     wrap.className = 'msg ' + role;
     const who = role === 'child' ? '我' : (role === 'teacher' ? '老師' : (o.who || '小老師'));
+    let art = null;
+    if (role === 'ai' && window.SceneArt && o.art !== false) {
+      art = SceneArt.forReply(text, o.tag || null, lastArtTag);
+      lastArtTag = art.tag;
+    }
     wrap.innerHTML =
+      (art ? '<div class="msg-art"><img src="' + art.src + '" alt="' + art.alt + '" loading="lazy"></div>' : '') +
       '<div><div class="who">' + who + '</div>' +
       '<div class="bubble"><span class="txt"></span>' +
       (role === 'ai' ? ' <button class="read" title="聽一遍">🔈</button>' : '') +
@@ -547,7 +566,7 @@
     if (r.mode === 'model') meta = '模型 · ' + r.latency + 'ms';
     else if (r.downgraded) meta = '規則 · 已降級 · ' + r.latency + 'ms';
     else meta = '規則 · ' + r.latency + 'ms';
-    addMsg('ai', r.text, meta, { type: true });
+    addMsg('ai', r.text, meta, { type: true, tag: window.SceneArt ? SceneArt.forIntent(r.intent) : null });
     paintBadge(r.mode);
     if (window.Anim) Anim.talk('ai');
 
@@ -653,6 +672,7 @@
   const FREE_HINTS = ['我可以一起玩嗎？', '我想借鉛筆用一下', '同學在哭，我可以說什麼？', '我生氣了，怎麼辦？'];
   const freeHistory = [];
   let freeInited = false;
+  let aiScene = null;
 
   function initFreeChat() {
     if (freeInited) return;
@@ -660,10 +680,39 @@
     const log = $('freeChatLog');
     if (log && !log.children.length) {
       addMsg('ai', (E.PERSONA && E.PERSONA.intro) || '我是小禮，你有什麼想問的都可以問我。',
-        '', { box: log, who: (E.PERSONA && E.PERSONA.name) || '小禮' });
+        '', { box: log, who: (E.PERSONA && E.PERSONA.name) || '小禮', tag: 'hello' });
     }
     renderFreeHints();
     loadApiCfg();
+  }
+
+  function startAiScene(s) {
+    aiScene = s;
+    showView('chat');
+    const log = $('freeChatLog');
+    if (!log) return;
+    log.innerHTML = '';
+    freeHistory.length = 0;
+    if ($('aiSceneBanner')) {
+      $('aiSceneBanner').hidden = false;
+      $('aiSceneTitle').textContent = s.title;
+      $('aiSceneGoal').textContent = s.goal ? ' · ' + s.goal : '';
+    }
+    addMsg('ai', s.opener, '', { box: log, who: (E.PERSONA && E.PERSONA.name) || '小禮', tag: s.tag });
+    freeHistory.push({ role: 'assistant', content: s.opener });
+    if ($('freeInput')) $('freeInput').focus();
+  }
+
+  function endAiScene() {
+    aiScene = null;
+    if ($('aiSceneBanner')) $('aiSceneBanner').hidden = true;
+    const log = $('freeChatLog');
+    if (log) log.innerHTML = '';
+    freeHistory.length = 0;
+    if (log) {
+      addMsg('ai', (E.PERSONA && E.PERSONA.intro) || '我是小禮，你有什麼想問的都可以問我。',
+        '', { box: log, who: (E.PERSONA && E.PERSONA.name) || '小禮', tag: 'hello' });
+    }
   }
 
   function renderFreeHints() {
@@ -699,7 +748,7 @@
     btn.textContent = '小禮想着…';
     let r;
     try {
-      r = await E.freeChat(text, { history: freeHistory });
+      r = await E.freeChat(text, { history: freeHistory, system: aiScene ? aiScene.system : undefined });
     } catch (e) {
       r = { text: '我剛剛沒聽清楚，你再說一次好嗎？', source: 'error' };
     }
@@ -712,6 +761,23 @@
   }
 
   if ($('btnFreeSend')) $('btnFreeSend').addEventListener('click', freeSend);
+  if ($('btnAiSceneEnd')) $('btnAiSceneEnd').addEventListener('click', () => { J.sfx.tap(); endAiScene(); });
+  if ($('btnAiScene')) $('btnAiScene').addEventListener('click', async () => {
+    const btn = $('btnAiScene');
+    const old = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '小禮想着…';
+    const r = await E.generateScene();
+    btn.disabled = false;
+    btn.textContent = old;
+    if (!r || !r.ok) {
+      starPop('要先連線模型；或先用內建情境');
+      if ($('aiSceneNote')) $('aiSceneNote').textContent = '生成失敗：' + ((r && r.error) || '未知') + '（可先用內建 34 個情境）';
+      return;
+    }
+    if ($('aiSceneNote')) $('aiSceneNote').textContent = '已生成：' + r.title;
+    startAiScene(r);
+  });
   if ($('freeInput')) $('freeInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') freeSend(); });
   if ($('btnFreeMic')) $('btnFreeMic').addEventListener('click', async () => {
     const btn = $('btnFreeMic');
@@ -729,6 +795,13 @@
   });
 
   /* 連線設定（老師用） */
+  const API_PRESETS = {
+    deepseek: { provider: 'openai', base: 'https://api.deepseek.com', model: 'deepseek-chat' },
+    openai: { provider: 'openai', base: 'https://api.openai.com/v1', model: 'gpt-4o-mini' },
+    gemini: { provider: 'openai', base: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-2.0-flash' },
+    anthropic: { provider: 'anthropic', base: 'https://api.anthropic.com', model: 'claude-3-5-sonnet-latest' }
+  };
+
   function refreshApiStatus() {
     const box = $('apiStatus');
     if (!box) return;
@@ -738,8 +811,10 @@
     let cls = 'warn';
     if (!online) { text = '離線中：小禮只會用小知識庫回答'; cls = 'off'; }
     else if (c.endpoint) { text = '已連線：代理端點'; cls = 'on'; }
-    else if (c.key && c.base) { text = '已連線：DeepSeek（' + (c.model || 'deepseek-chat') + '）'; cls = 'on'; }
-    else { text = '未連線：先用小知識庫；貼上 Key 就能用模型'; cls = 'warn'; }
+    else if (c.key && c.base) {
+      const name = c.provider === 'anthropic' ? 'Claude' : (c.model || '模型');
+      text = '已連線：' + name; cls = 'on';
+    } else { text = '未連線：先用小知識庫；貼上 Key 就能用模型'; cls = 'warn'; }
     box.textContent = text;
     box.className = 'api-status ' + cls;
   }
@@ -750,11 +825,20 @@
     if ($('apiBase')) $('apiBase').value = c.base || 'https://api.deepseek.com';
     if ($('apiKey')) $('apiKey').value = c.key || '';
     if ($('apiModel')) $('apiModel').value = c.model || 'deepseek-chat';
+    if ($('apiProvider')) $('apiProvider').value = c.provider || 'openai';
+    if ($('apiPreset')) {
+      let preset = '';
+      Object.keys(API_PRESETS).forEach(k => {
+        if (API_PRESETS[k].base === c.base && API_PRESETS[k].model === c.model) preset = k;
+      });
+      $('apiPreset').value = preset;
+    }
   }
 
   function saveApiCfg() {
     const cfg = {
       endpoint: ($('apiEndpoint').value || '').trim(),
+      provider: ($('apiProvider').value || 'openai'),
       base: ($('apiBase').value || '').trim(),
       key: ($('apiKey').value || '').trim(),
       model: ($('apiModel').value || '').trim() || 'deepseek-chat'
@@ -762,6 +846,15 @@
     E.setApiCfg(cfg);
     return cfg;
   }
+
+  if ($('apiPreset')) $('apiPreset').addEventListener('change', () => {
+    const p = API_PRESETS[$('apiPreset').value];
+    if (!p) return;
+    if ($('apiProvider')) $('apiProvider').value = p.provider;
+    if ($('apiBase')) $('apiBase').value = p.base;
+    if ($('apiModel')) $('apiModel').value = p.model;
+    if ($('apiTestMsg')) { $('apiTestMsg').textContent = ''; $('apiTestMsg').className = 'api-test'; }
+  });
 
   if ($('btnApiOpen')) $('btnApiOpen').addEventListener('click', () => {
     const box = $('apiBox');
@@ -789,7 +882,7 @@
     btn.disabled = false;
     btn.textContent = old;
     if ($('apiTestMsg')) {
-      $('apiTestMsg').textContent = r.ok ? ('連線成功：' + (r.text || 'OK')) : ('連線失敗：' + (r.error || '未知錯誤'));
+      $('apiTestMsg').textContent = r.ok ? ('連線成功：' + (r.text || 'OK')) : ('連線失敗：' + (r.error || '未知錯誤') + (r.hint ? '\n' + r.hint : ''));
       $('apiTestMsg').className = 'api-test ' + (r.ok ? 'on' : 'off');
     }
     refreshApiStatus();

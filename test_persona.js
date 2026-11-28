@@ -42,6 +42,12 @@ ok('cleanReply 去掉 AI 開場、markdown、emoji', () => {
   assert.ok(t.length <= 30);
 });
 
+ok('cleanReply 去掉開頭的舞台指示', () => {
+  const t = P.cleanReply('（輕聲）緊張是正常的，我在這裡陪你。', 40);
+  assert.ok(t.indexOf('輕聲') < 0);
+  assert.ok(t.indexOf('緊張') >= 0);
+});
+
 ok('cleanReply 對純英文回覆回空，讓上層走兜底', () => {
   assert.strictEqual(P.cleanReply('I am sorry, I cannot help with that.', 60), '');
 });
@@ -60,6 +66,19 @@ ok('伺服器與瀏覽器共用同一份人格', () => {
   assert.strictEqual(core.PERSONA, P.NAME);
   assert.strictEqual(core.PERSONA_DOC.FREE_SYSTEM, P.FREE_SYSTEM);
   assert.strictEqual(core.PERSONA_DOC.REWRITE_SYSTEM('x'), P.REWRITE_SYSTEM('x'));
+});
+
+ok('AI 新情境的設計提示是 JSON 且含圖片標籤', () => {
+  assert.ok(P.SCENE_DESIGN_SYSTEM.indexOf('JSON') >= 0);
+  assert.ok(P.SCENE_DESIGN_SYSTEM.indexOf('tag') >= 0);
+  assert.ok(P.SCENE_TAGS.indexOf('play') >= 0);
+});
+
+ok('AI 新情境的角色提示會帶入場景與目標', () => {
+  const s = P.SCENE_ROLEPLAY('公園排隊', '公園的滑梯前很多人', '練習排隊', 'queue');
+  assert.ok(s.indexOf('公園的滑梯前很多人') >= 0);
+  assert.ok(s.indexOf('練習排隊') >= 0);
+  assert.ok(s.indexOf('queue') >= 0);
 });
 
 console.log('\n  PASS ' + n + ' / FAIL ' + (process.exitCode ? 1 : 0));
