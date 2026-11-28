@@ -559,6 +559,19 @@ h1,h2,h3,.brand,.card .nm,.script-card .tt,.modal-sentence,.reward-card h2,
 .api-box h3{margin:0 0 6px; font-size:1.04em; color:var(--deep)}
 .api-box .field{margin-top:14px}
 .api-box .t-sum-actions{margin-top:18px}
+.api-status{
+  max-width:720px; margin:14px auto 0; padding:9px 14px;
+  border-radius:999px; font-size:.88em; text-align:center;
+  border:1px solid var(--line); background:var(--card); color:var(--muted);
+}
+.api-status.on{color:#3F6B43; background:#EDF8E8; border-color:#CFE3C8}
+.api-status.off{color:#8A5A3B; background:#FBEFE1; border-color:#EAD8C2}
+.api-status.warn{color:#6B5220; background:#FCF4E4; border-color:#EADFC2}
+.api-adv{margin-top:14px; color:var(--muted); font-size:.9em}
+.api-adv summary{cursor:pointer}
+.api-test{margin:10px 0 0; min-height:1.2em; font-size:.88em}
+.api-test.on{color:#3F6B43}
+.api-test.off{color:#A2452F}
 
 @media (max-width:768px){
   #view-chat .chat{margin:12px 0}

@@ -156,7 +156,7 @@
   <section class="view" id="view-chat" hidden>
     <div class="view-head">
       <h1>同小禮傾偈</h1>
-      <p class="sub">想說什麼都可以。小禮會用最簡單的話回答你；不懂的，會先查一下小知識庫。</p>
+      <p class="sub">有網路時，小禮會用模型回答；沒網路時，就只用已經下載的小知識庫。兩種都會用最簡單的話說。</p>
     </div>
 
     <div class="chat" id="freeChatLog" role="log" aria-live="polite" aria-label="對話記錄"></div>
@@ -170,16 +170,14 @@
     </div>
     <p class="fineprint">小禮只聊生活禮儀和日常心情，不會講危險或嚇人的事。</p>
 
+    <p class="api-status warn" id="apiStatus">未連線：先用小知識庫；貼上 Key 就能用模型</p>
     <button class="ghost" id="btnApiOpen" type="button">⚙️ 連線設定（老師用）</button>
 
     <div class="api-box" id="apiBox" hidden>
       <h3>小禮的腦袋從哪裡來</h3>
-      <p class="panel-note">順序：先查離線小知識庫 → 查不到才問模型 → 都不可用就用溫和回覆。</p>
-      <label class="field">代理端點（推薦，Key 放伺服器）
-        <input id="apiEndpoint" placeholder="https://你的-worker.workers.dev">
-      </label>
-      <label class="field">或直連：API Base
-        <input id="apiBase" placeholder="https://api.deepseek.com/v1">
+      <p class="panel-note">有網路：用 DeepSeek 模型回答（先參考小知識庫）。沒網路：只用已下載的知識庫回答。</p>
+      <label class="field">API Base
+        <input id="apiBase" placeholder="https://api.deepseek.com">
       </label>
       <label class="field">API Key
         <input id="apiKey" type="password" placeholder="sk-..." autocomplete="off">
@@ -187,12 +185,20 @@
       <label class="field">模型名稱
         <input id="apiModel" placeholder="deepseek-chat">
       </label>
-      <p class="disclaim">Key 直接存在瀏覽器只適合自己測試；公開網站請用代理端點。
-        DeepSeek 一般不允許瀏覽器跨域直連，直連失敗時小禮會自動用知識庫回答。</p>
+      <details class="api-adv">
+        <summary>進階：用代理端點（多人共用時推薦）</summary>
+        <label class="field">代理端點
+          <input id="apiEndpoint" placeholder="https://你的-worker.workers.dev">
+        </label>
+      </details>
+      <p class="disclaim">Key 只存在這台裝置的瀏覽器，不會寫進網站，也不會上傳到別的地方；換一台裝置要重新貼一次。
+        如果要在很多台裝置上共用、又不想每台貼 Key，就填代理端點。</p>
       <div class="t-sum-actions">
         <button class="primary" id="btnApiSave" type="button">儲存</button>
+        <button class="ghost" id="btnApiTest" type="button">測試連線</button>
         <button class="ghost" id="btnApiClose" type="button">收起</button>
       </div>
+      <p class="api-test" id="apiTestMsg"></p>
     </div>
   </section>
 

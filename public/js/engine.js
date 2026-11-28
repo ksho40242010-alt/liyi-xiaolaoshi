@@ -434,6 +434,57 @@ window.Engine = (function () {
     try { localStorage.setItem(API_KEY, JSON.stringify(o || {})); } catch (e) { }
   }
 
+  function isOnline() {
+    try { return typeof navigator === 'undefined' ? true : navigator.onLine !== false; } catch (e) { return true; }
+  }
+
+  function baseUrl(base) {
+    return String(base || '').trim().replace(/\/+$/, '');
+  }
+
+  function directReady(cfg) {
+    return !!(cfg && cfg.key && cfg.base && isOnline());
+  }
+
+  /* 直連供應商（DeepSeek 已允許瀏覽器跨域）。Key 只存在這台裝置的 localStorage。 */
+  async function callDirect(cfg, messages, opts) {
+    const o = opts || {};
+    const ctrl = new AbortController();
+    const timer = setTimeout(function () { ctrl.abort(); }, o.timeoutMs || 12000);
+    try {
+      const res = await fetch(baseUrl(cfg.base) + '/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + cfg.key },
+        body: JSON.stringify({
+          model: cfg.model || 'deepseek-chat',
+          messages: messages,
+          temperature: typeof o.temperature === 'number' ? o.temperature : 0.4,
+          max_tokens: o.maxTokens || 120,
+          stream: false
+        }),
+        signal: ctrl.signal
+      });
+      if (!res.ok) throw new Error('http ' + res.status);
+      const d = await res.json();
+      const ch = (d.choices && d.choices[0]) || {};
+      return String((ch.message && ch.message.content) || '').trim();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function testApi() {
+    const cfg = apiCfg();
+    if (!cfg.key || !cfg.base) return { ok: false, error: '請先填 API Base 和 Key' };
+    if (!isOnline()) return { ok: false, error: '目前沒有網路' };
+    try {
+      const text = await callDirect(cfg, [{ role: 'user', content: '回覆兩個字：你好' }], { timeoutMs: 10000, maxTokens: 10, temperature: 0 });
+      return { ok: !!text, text: text, error: text ? '' : '沒有回覆' };
+    } catch (e) {
+      return { ok: false, error: (e && e.message) || '連線失敗' };
+    }
+  }
+
   const FREE_SYS = [
     '你是「小禮」，一個住在兒童禮儀學習程式裡的小老師。',
     '對象是 5 到 10 歲、可能有特殊教育需要的兒童。',
@@ -538,6 +589,13 @@ window.Engine = (function () {
         const d = await res.json();
         return String(d.reply || '').trim();
       }
+      if (directReady(cfg)) {
+        const txt = await callDirect(cfg, [
+          { role: 'system', content: FREE_SYS + '\n8. 下面會給你知識庫答案；只把它改寫成一句孩子聽得懂的話，不要新增事實。' },
+          { role: 'user', content: '孩子問：' + question + '\n知識庫參考：\n' + payload.kbText }
+        ], { timeoutMs: 8000, maxTokens: 80, temperature: 0.3 });
+        if (txt) return txt;
+      }
       if (!staticMode) {
         const d = await askModel(payload, 6000);
         return String(d.reply || '').trim();
@@ -570,12 +628,14 @@ window.Engine = (function () {
       };
     }
 
-    /* 2) 模型：優先用設定的代理端點，其次本地服務，最後直連 */
+    /* 2) 模型：優先用設定的代理端點，其次直連，最後本地服務 */
     const cfg = apiCfg();
     let reply = '';
     let used = 'none';
     try {
-      if (cfg.endpoint) {
+      if (!isOnline()) {
+        /* 離線：只用知識庫，不發任何模型請求 */
+      } else if (cfg.endpoint) {
         const res = await fetch(cfg.endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -586,30 +646,16 @@ window.Engine = (function () {
           reply = String(d.reply || '').trim();
           if (reply) used = 'proxy';
         }
+      } else if (directReady(cfg)) {
+        const hist = (o.history || []).slice(-6).map(function (h) {
+          return { role: h.role === 'assistant' ? 'assistant' : 'user', content: String(h.content || '') };
+        });
+        reply = await callDirect(cfg, [{ role: 'system', content: FREE_SYS }].concat(hist, [{ role: 'user', content: input }]), { timeoutMs: 12000, maxTokens: 120, temperature: 0.4 });
+        if (reply) used = 'direct';
       } else if (!staticMode) {
         const d = await askModel({ mode: 'free', childInput: input }, 6000);
         reply = String(d.reply || '').trim();
         if (reply) used = 'model';
-      } else if (cfg.key && cfg.base) {
-        /* 直連：需要供應商允許瀏覽器跨域，不允許就自動兜底 */
-        const res = await fetch(String(cfg.base).replace(/\/+$/, '') + '/chat/completions', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + cfg.key },
-          body: JSON.stringify({
-            model: cfg.model || 'deepseek-chat',
-            messages: [
-              { role: 'system', content: FREE_SYS },
-              { role: 'user', content: input }
-            ],
-            temperature: 0.4, max_tokens: 120, stream: false
-          })
-        });
-        if (res.ok) {
-          const d = await res.json();
-          const ch = (d.choices && d.choices[0]) || {};
-          reply = String((ch.message && ch.message.content) || '').trim();
-          if (reply) used = 'direct';
-        }
       }
     } catch (e) { reply = ''; }
 
@@ -622,6 +668,7 @@ window.Engine = (function () {
     classify: classify, createSession: createSession, getScript: getScript,
     nodeOf: nodeOf, reply: reply, summary: summary,
     freeChat: freeChat, apiCfg: apiCfg, setApiCfg: setApiCfg, PERSONA: PERSONA,
+    testApi: testApi, isOnline: isOnline, directReady: directReady,
     forceRuleMode: forceRuleMode, setStatic: setStatic, state: state
   };
 })();

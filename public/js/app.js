@@ -729,12 +729,38 @@
   });
 
   /* 連線設定（老師用） */
+  function refreshApiStatus() {
+    const box = $('apiStatus');
+    if (!box) return;
+    const c = (E.apiCfg && E.apiCfg()) || {};
+    const online = (typeof navigator === 'undefined') || navigator.onLine !== false;
+    let text = '';
+    let cls = 'warn';
+    if (!online) { text = '離線中：小禮只會用小知識庫回答'; cls = 'off'; }
+    else if (c.endpoint) { text = '已連線：代理端點'; cls = 'on'; }
+    else if (c.key && c.base) { text = '已連線：DeepSeek（' + (c.model || 'deepseek-chat') + '）'; cls = 'on'; }
+    else { text = '未連線：先用小知識庫；貼上 Key 就能用模型'; cls = 'warn'; }
+    box.textContent = text;
+    box.className = 'api-status ' + cls;
+  }
+
   function loadApiCfg() {
     const c = (E.apiCfg && E.apiCfg()) || {};
     if ($('apiEndpoint')) $('apiEndpoint').value = c.endpoint || '';
-    if ($('apiBase')) $('apiBase').value = c.base || '';
+    if ($('apiBase')) $('apiBase').value = c.base || 'https://api.deepseek.com';
     if ($('apiKey')) $('apiKey').value = c.key || '';
     if ($('apiModel')) $('apiModel').value = c.model || 'deepseek-chat';
+  }
+
+  function saveApiCfg() {
+    const cfg = {
+      endpoint: ($('apiEndpoint').value || '').trim(),
+      base: ($('apiBase').value || '').trim(),
+      key: ($('apiKey').value || '').trim(),
+      model: ($('apiModel').value || '').trim() || 'deepseek-chat'
+    };
+    E.setApiCfg(cfg);
+    return cfg;
   }
 
   if ($('btnApiOpen')) $('btnApiOpen').addEventListener('click', () => {
@@ -742,20 +768,37 @@
     if (!box) return;
     box.hidden = false;
     loadApiCfg();
+    refreshApiStatus();
     box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   });
   if ($('btnApiClose')) $('btnApiClose').addEventListener('click', () => { $('apiBox').hidden = true; });
   if ($('btnApiSave')) $('btnApiSave').addEventListener('click', () => {
-    E.setApiCfg({
-      endpoint: ($('apiEndpoint').value || '').trim(),
-      base: ($('apiBase').value || '').trim(),
-      key: ($('apiKey').value || '').trim(),
-      model: ($('apiModel').value || '').trim() || 'deepseek-chat'
-    });
+    saveApiCfg();
     $('apiBox').hidden = true;
-    starPop('已儲存連線設定');
+    refreshApiStatus();
+    starPop('已儲存，這台裝置會記住');
     J.sfx.good();
   });
+  if ($('btnApiTest')) $('btnApiTest').addEventListener('click', async () => {
+    const btn = $('btnApiTest');
+    const old = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '測試中…';
+    saveApiCfg();
+    const r = await E.testApi();
+    btn.disabled = false;
+    btn.textContent = old;
+    if ($('apiTestMsg')) {
+      $('apiTestMsg').textContent = r.ok ? ('連線成功：' + (r.text || 'OK')) : ('連線失敗：' + (r.error || '未知錯誤'));
+      $('apiTestMsg').className = 'api-test ' + (r.ok ? 'on' : 'off');
+    }
+    refreshApiStatus();
+  });
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('online', refreshApiStatus);
+    window.addEventListener('offline', refreshApiStatus);
+  }
+  refreshApiStatus();
 
   /* 練完的獎勵畫面：孩子看得懂的三顆星 + 兩個選擇，不寫任何評語 */
   function showReward() {
