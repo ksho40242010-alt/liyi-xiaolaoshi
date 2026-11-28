@@ -5,6 +5,7 @@
 
 window.Engine = (function () {
   const C = window.CONTENT;
+  const P = window.Persona || null;
 
   const BLOCK_WORDS = [
     '笨蛋', '傻瓜', '白癡', '打死', '滾開', '閉嘴', '醜八怪', '去死', '殺了',
@@ -485,7 +486,7 @@ window.Engine = (function () {
     }
   }
 
-  const FREE_SYS = [
+  const FREE_SYS = (P && P.FREE_SYSTEM) ? P.FREE_SYSTEM : [
     '你是「小禮」，一個住在兒童禮儀學習程式裡的小老師。',
     '對象是 5 到 10 歲、可能有特殊教育需要的兒童。',
     '說話規則：',
@@ -590,9 +591,10 @@ window.Engine = (function () {
         return String(d.reply || '').trim();
       }
       if (directReady(cfg)) {
+        const sys = (P && P.REWRITE_SYSTEM) ? P.REWRITE_SYSTEM(payload.kbText) : (FREE_SYS + '\n8. 下面會給你知識庫答案；只把它改寫成一句孩子聽得懂的話，不要新增事實。');
         const txt = await callDirect(cfg, [
-          { role: 'system', content: FREE_SYS + '\n8. 下面會給你知識庫答案；只把它改寫成一句孩子聽得懂的話，不要新增事實。' },
-          { role: 'user', content: '孩子問：' + question + '\n知識庫參考：\n' + payload.kbText }
+          { role: 'system', content: sys },
+          { role: 'user', content: '孩子問：' + question }
         ], { timeoutMs: 8000, maxTokens: 80, temperature: 0.3 });
         if (txt) return txt;
       }
@@ -659,7 +661,7 @@ window.Engine = (function () {
       }
     } catch (e) { reply = ''; }
 
-    reply = reply.replace(/^["'“”\s]+|["'“”\s]+$/g, '').replace(/\s*\n+\s*/g, ' ').slice(0, 120);
+    reply = (P && P.cleanReply) ? P.cleanReply(reply, 120) : reply.replace(/^["'“”\s]+|["'“”\s]+$/g, '').replace(/\s*\n+\s*/g, ' ').slice(0, 120);
     if (reply) return { text: reply, source: used, latency: Date.now() - t0 };
     return { text: pick(FREE_FALLBACK, 'free_fallback'), source: 'fallback', latency: Date.now() - t0 };
   }

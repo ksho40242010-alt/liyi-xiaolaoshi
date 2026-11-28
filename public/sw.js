@@ -1,7 +1,7 @@
 /* 離線緩存：課堂斷網、平板安裝後照樣能用
    改了前端文件記得把 VERSION 加一，否則瀏覽器還會用舊緩存。 */
 
-const VERSION = 'liyi-v25';
+const VERSION = 'liyi-v26';
 const SHELL = [
   './',
   'index.html',
@@ -12,6 +12,7 @@ const SHELL = [
   'js/voice.js',
   'js/anim.js',
   'js/play.js',
+  'js/persona.js',
   'js/engine.js',
   'js/speech.js',
   'js/records.js',

@@ -137,7 +137,28 @@ sudo certbot --nginx -d your-domain.com
 - **手机上还是旧页面**：`sw.js` 是缓存优先，刷新一次；新版 `sw.js` 已对 js/css 用 network-first。
 - **不想暴露 7860**：安全组只开 80/443，Nginx 反代到 127.0.0.1:7860。
 
-## 七、Key 安全
+## 七、換模型（不用重寫人設）
+
+人格、語氣、安全邊界只維護一份：`public/js/persona.js`。
+前端與後端都 require 同一份，所以換模型只改伺服器 `.env`：
+
+```bash
+MAAS_BASE_URL=新的 Base URL
+MAAS_API_KEY=新的 Key
+MAAS_MODEL=新的模型名
+```
+
+改完 `sudo systemctl restart liyi`，再跑：
+
+```bash
+node test_persona.js
+curl http://127.0.0.1:7860/api/health
+```
+
+只要新模型是 OpenAI 兼容的 `/chat/completions`，不需要改任何前端代碼。
+如果不是 OpenAI 兼容，只需在 `lib/chat-core.js` 加一層請求轉換，人格提示詞仍然共用。
+
+## 八、Key 安全
 
 - 不要提交 `.env`（已在 `.gitignore`）。
 - 不要把 Key 写进 `public/` 任何文件。

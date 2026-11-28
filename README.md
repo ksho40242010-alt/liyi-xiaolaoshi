@@ -28,6 +28,16 @@ HOST=0.0.0.0 PORT=7860 node server.js
 
 完整步骤（ECS / Docker / systemd / Nginx + HTTPS / 验证清单）见 [deploy/huawei-cloud.md](deploy/huawei-cloud.md)。
 
+## 换模型不用重写人设
+
+「小禮」的人格、语气、安全边界、字数限制只维护一份：`public/js/persona.js`。
+浏览器（直连 Key 模式）和服务器（华为云代理模式）都读同一份，
+换 DeepSeek / 华为云 MaaS / 其他 OpenAI 兼容模型时，只改 `.env` 里的 Base URL、Key、模型名。
+
+```bash
+node test_persona.js   # 检查两端人格是否一致、输出清洗是否生效
+```
+
 **平板/断网都能用**：已加 PWA。用 Chrome 打开后地址栏右侧可「安装」，装到平板桌面后即使
 机房断网也能照常打开（Service Worker 会缓存首屏、样式、脚本和 15 张配图）。
 改了前端文件记得把 `public/sw.js` 里的 `VERSION` 加一，否则浏览器还认旧缓存。
