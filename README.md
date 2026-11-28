@@ -17,6 +17,17 @@ node server.js
 
 不需要 `npm install`，没有任何第三方依赖。
 
+## 部署到华为云（多人共用、Key 不进浏览器）
+
+`server.js` 本身就是代理：把华为云 MaaS 的 Base URL / Key / 模型名放进服务器 `.env`，所有设备打开就能用模型，前端不需要 Key。
+
+```bash
+cp env.cloud.example .env   # 填写 MAAS_BASE_URL / MAAS_API_KEY / MAAS_MODEL
+HOST=0.0.0.0 PORT=7860 node server.js
+```
+
+完整步骤（ECS / Docker / systemd / Nginx + HTTPS / 验证清单）见 [deploy/huawei-cloud.md](deploy/huawei-cloud.md)。
+
 **平板/断网都能用**：已加 PWA。用 Chrome 打开后地址栏右侧可「安装」，装到平板桌面后即使
 机房断网也能照常打开（Service Worker 会缓存首屏、样式、脚本和 15 张配图）。
 改了前端文件记得把 `public/sw.js` 里的 `VERSION` 加一，否则浏览器还认旧缓存。
