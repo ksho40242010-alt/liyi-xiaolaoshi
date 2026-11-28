@@ -127,9 +127,15 @@
   paintBadge('rule');
   /* 探測後端是否配好模型，避免徽標誤導 */
   let serverOk = false;
+  let serverModel = '';
+  let serverProvider = '';
   fetch('api/health').then(r => r.json()).then(d => {
     serverOk = true;
+    serverModel = (d && d.model) || '';
+    serverProvider = (d && d.provider) || '';
     if (d && d.modelConfigured && !ruleForced) paintBadge('ready');
+    refreshApiStatus();
+    loadApiCfg();
   }).catch(() => {
     /* 沒有服務器（GitHub Pages / 純靜態）：直接進離線模式 */
     if (window.Engine && E.setStatic) E.setStatic(true);
@@ -815,6 +821,9 @@
     else if (c.key && c.base) {
       const name = c.provider === 'anthropic' ? 'Claude' : (c.model || '模型');
       text = '已連線：' + name; cls = 'on';
+    } else if (serverOk) {
+      const label = serverProvider === 'huawei-maas' ? '華為雲 MaaS' : '伺服器模型';
+      text = '預設：' + label + (serverModel ? '（' + serverModel + '）' : ''); cls = 'on';
     } else { text = '未連線：先用小知識庫；貼上 Key 就能用模型'; cls = 'warn'; }
     box.textContent = text;
     box.className = 'api-status ' + cls;
@@ -823,10 +832,16 @@
   function loadApiCfg() {
     const c = (E.apiCfg && E.apiCfg()) || {};
     if ($('apiEndpoint')) $('apiEndpoint').value = c.endpoint || '';
-    if ($('apiBase')) $('apiBase').value = c.base || 'https://api.deepseek.com';
+    if ($('apiBase')) $('apiBase').value = c.base || '';
     if ($('apiKey')) $('apiKey').value = c.key || '';
-    if ($('apiModel')) $('apiModel').value = c.model || 'deepseek-chat';
+    if ($('apiModel')) $('apiModel').value = c.model || '';
     if ($('apiProvider')) $('apiProvider').value = c.provider || 'openai';
+    if ($('apiDefaultNote')) {
+      const label = serverProvider === 'huawei-maas' ? '華為雲 MaaS' : '伺服器模型';
+      $('apiDefaultNote').textContent = serverOk
+        ? '下面留空 = 使用伺服器預設：' + label + (serverModel ? '（' + serverModel + '）' : '')
+        : '下面留空 = 使用伺服器預設模型（需部署在伺服器上）';
+    }
     if ($('apiPreset')) {
       let preset = '';
       Object.keys(API_PRESETS).forEach(k => {
@@ -842,7 +857,7 @@
       provider: ($('apiProvider').value || 'openai'),
       base: ($('apiBase').value || '').trim(),
       key: ($('apiKey').value || '').trim(),
-      model: ($('apiModel').value || '').trim() || 'deepseek-chat'
+      model: ($('apiModel').value || '').trim()
     };
     E.setApiCfg(cfg);
     return cfg;
@@ -855,6 +870,19 @@
     if ($('apiBase')) $('apiBase').value = p.base;
     if ($('apiModel')) $('apiModel').value = p.model;
     if ($('apiTestMsg')) { $('apiTestMsg').textContent = ''; $('apiTestMsg').className = 'api-test'; }
+  });
+
+  if ($('btnApiReset')) $('btnApiReset').addEventListener('click', () => {
+    E.setApiCfg({});
+    if ($('apiEndpoint')) $('apiEndpoint').value = '';
+    if ($('apiBase')) $('apiBase').value = '';
+    if ($('apiKey')) $('apiKey').value = '';
+    if ($('apiModel')) $('apiModel').value = '';
+    if ($('apiPreset')) $('apiPreset').value = '';
+    loadApiCfg();
+    refreshApiStatus();
+    starPop('已改用伺服器預設');
+    J.sfx.good();
   });
 
   if ($('btnApiOpen')) $('btnApiOpen').addEventListener('click', () => {

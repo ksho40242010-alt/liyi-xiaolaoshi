@@ -184,7 +184,8 @@
 
     <div class="api-box" id="apiBox" hidden>
       <h3>小禮的腦袋從哪裡來</h3>
-      <p class="panel-note">有網路：用 DeepSeek 模型回答（先參考小知識庫）。沒網路：只用已下載的知識庫回答。</p>
+      <p class="panel-note">預設用伺服器上的模型（華為雲 MaaS）。下面留空就跟著伺服器；想用自己的模型，再填 Key 和型號。</p>
+      <p class="api-default" id="apiDefaultNote">下面留空 = 使用伺服器預設模型</p>
       <label class="field">模型供應商
         <select id="apiProvider">
           <option value="openai">OpenAI 兼容（DeepSeek／華為雲 MaaS／多數模型）</option>
@@ -202,13 +203,13 @@
         </select>
       </label>
       <label class="field">API Base
-        <input id="apiBase" placeholder="https://api.deepseek.com">
+        <input id="apiBase" placeholder="https://api.modelarts-maas.com/v2">
       </label>
       <label class="field">API Key
         <input id="apiKey" type="password" placeholder="sk-..." autocomplete="off">
       </label>
       <label class="field">模型名稱
-        <input id="apiModel" placeholder="deepseek-chat">
+        <input id="apiModel" placeholder="deepseek-v4.1-flash-1017">
       </label>
       <details class="api-adv">
         <summary>進階：用代理端點（多人共用時推薦）</summary>
@@ -222,6 +223,7 @@
       <div class="t-sum-actions">
         <button class="primary" id="btnApiSave" type="button">儲存</button>
         <button class="ghost" id="btnApiTest" type="button">測試連線</button>
+        <button class="ghost" id="btnApiReset" type="button">改用伺服器預設</button>
         <button class="ghost" id="btnApiClose" type="button">收起</button>
       </div>
       <p class="api-test" id="apiTestMsg"></p>

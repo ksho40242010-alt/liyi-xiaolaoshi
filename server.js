@@ -57,6 +57,23 @@ function rateOk(ip) {
   return rec.n <= 40;
 }
 
+/* 每日模型調用上限：公開頁面用同一個 Key 時，防止額度被跑光 */
+const daily = new Map();
+function dayKey() { return new Date().toISOString().slice(0, 10); }
+function dailyLimit() {
+  const n = Number(process.env.DAILY_MODEL_LIMIT || 1000);
+  return Number.isFinite(n) && n >= 0 ? n : 1000;
+}
+function dailyUsed() { return daily.get(dayKey()) || 0; }
+function dailyOk() {
+  const k = dayKey();
+  const cur = daily.get(k) || 0;
+  const limit = dailyLimit();
+  if (limit > 0 && cur >= limit) return false;
+  daily.set(k, cur + 1);
+  return true;
+}
+
 function sendJson(res, code, obj) {
   const body = JSON.stringify(obj);
   res.writeHead(code, {
@@ -121,6 +138,9 @@ const server = http.createServer((req, res) => {
       ok: true,
       modelConfigured: !!(c.base && c.key),
       model: c.model,
+      provider: /modelarts-maas/.test(c.base) ? 'huawei-maas' : (/deepseek/.test(c.base) ? 'deepseek' : 'openai-compatible'),
+      dailyLimit: dailyLimit(),
+      dailyUsed: dailyUsed(),
       kbEntries,
       note: c.base && c.key ? '已配置模型，前端可聯網' : '未配置模型，前端自動走規則庫'
     });
@@ -144,6 +164,7 @@ const server = http.createServer((req, res) => {
   if (req.method === 'POST' && url.startsWith('/api/chat')) {
     const ip = (req.socket.remoteAddress || 'local');
     if (!rateOk(ip)) return sendJson(res, 429, { reply: '', fallback: true, reason: 'rate-limited' });
+    if (!dailyOk()) return sendJson(res, 429, { reply: '', fallback: true, reason: 'daily-limit' });
 
     let body = '';
     req.on('data', chunk => {

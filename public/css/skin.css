@@ -634,3 +634,7 @@ h1,h2,h3,.brand,.card .nm,.script-card .tt,.modal-sentence,.reward-card h2,
 .ai-scene-txt{flex:1; min-width:180px; color:#3F6B43}
 .ai-scene-txt b{display:block; font-size:.98em}
 .ai-scene-txt span{font-size:.84em; color:#5B7A5E}
+.api-default{
+  margin:8px 0 4px; padding:9px 12px; border-radius:12px;
+  background:#F4F8F1; border:1px solid #D8E6D0; color:#46603F; font-size:.88em;
+}
