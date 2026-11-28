@@ -54,7 +54,7 @@ PORT=7860
 MAAS_BASE_URL=https://api.modelarts-maas.com/v2
 MAAS_API_KEY=你的Key
 MAAS_MODEL=deepseek-v4.1-flash-1017
-MAAS_TIMEOUT_MS=20000
+MAAS_TIMEOUT_MS=45000
 EOF
 chmod 600 .env
 ```
@@ -139,6 +139,7 @@ sudo certbot --nginx -d your-domain.com
 ## 六、常见问题
 
 - **`modelConfigured: false`**：`.env` 没被读到，或变量名写错；确认 `MAAS_BASE_URL` / `MAAS_API_KEY` / `MAAS_MODEL`。
+- **回覆很慢或空白**：deepseek-v4.1-flash-1017 是推理模型，會先思考；程式已自動加大 token 並重試。若仍空白，把 MAAS_TIMEOUT_MS 調到 60000。
 - **502 / 超时**：ECS 出网没开，或 MaaS 地址/区域不对；先在 ECS 上 `curl` 一下 Base URL。
 - **`node:sqlite` 报错**：Node 版本太低；用 Node 24。
 - **手机上还是旧页面**：`sw.js` 是缓存优先，刷新一次；新版 `sw.js` 已对 js/css 用 network-first。

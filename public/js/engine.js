@@ -322,7 +322,7 @@ window.Engine = (function () {
           intent: cls.intent,
           gated: gated,
           hint: gated ? null : node.hints[0]
-        }, 4000);
+        }, 30000);
         const txt = String(data.reply || '').trim();
         /* 質量校驗：空、過長、沒有引導提問、或出現劇本外的提問方式 → 回退規則庫。
            這是第三層護欄的一部分：寧可回到確定性的台詞，也不讓孩子聽到跑偏的話。 */
@@ -509,34 +509,45 @@ window.Engine = (function () {
       return callAnthropic(cfg, messages, o);
     }
 
-    const ctrl = new AbortController();
-    const timer = setTimeout(function () { ctrl.abort(); }, o.timeoutMs || 12000);
-    try {
+    const baseTokens = o.maxTokens || 512;
+    let maxTokens = baseTokens;
+    const headers = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + cfg.key };
+
+    for (let attempt = 0; attempt < 2; attempt++) {
       let base = chatEndpoint(cfg.base);
       const body = {
         model: cfg.model || 'deepseek-chat',
         messages: messages,
         temperature: typeof o.temperature === 'number' ? o.temperature : 0.4,
-        max_tokens: o.maxTokens || 120,
+        max_tokens: maxTokens,
         stream: false
       };
-      const headers = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + cfg.key };
-      const bases = [base];
-      if (!/\/v\d+$/.test(base)) bases.push(base + '/v1', base + '/v2');
-      let res = null;
-      for (let i = 0; i < bases.length; i++) {
-        res = await fetch(bases[i] + '/chat/completions', {
-          method: 'POST', headers: headers, body: JSON.stringify(body), signal: ctrl.signal
-        });
-        if (res.ok || res.status !== 404) break;
+      const ctrl = new AbortController();
+      const timer = setTimeout(function () { ctrl.abort(); }, o.timeoutMs || 30000);
+      try {
+        const bases = [base];
+        if (!/\/v\d+$/.test(base)) bases.push(base + '/v1', base + '/v2');
+        let res = null;
+        for (let i = 0; i < bases.length; i++) {
+          res = await fetch(bases[i] + '/chat/completions', {
+            method: 'POST', headers: headers, body: JSON.stringify(body), signal: ctrl.signal
+          });
+          if (res.ok || res.status !== 404) break;
+        }
+        if (!res.ok) await httpError(res);
+        const d = await res.json();
+        const ch = (d.choices && d.choices[0]) || {};
+        const msg = ch.message || {};
+        const text = String(msg.content || '').trim();
+        if (text) return text;
+        /* 推理模型可能把 token 全花在 reasoning_content；長度截斷就放大重試 */
+        if (ch.finish_reason !== 'length') return '';
+      } finally {
+        clearTimeout(timer);
       }
-      if (!res.ok) await httpError(res);
-      const d = await res.json();
-      const ch = (d.choices && d.choices[0]) || {};
-      return String((ch.message && ch.message.content) || '').trim();
-    } finally {
-      clearTimeout(timer);
+      maxTokens = Math.min(maxTokens * 2, 4096);
     }
+    return '';
   }
 
   function apiHint(e) {
@@ -552,10 +563,26 @@ window.Engine = (function () {
 
   async function testApi() {
     const cfg = apiCfg();
+    /* 沒有填自己的 Key：在伺服器模式下，測的是伺服器預設模型 */
+    if (!cfg.key && !cfg.base && !cfg.endpoint) {
+      if (staticMode) return { ok: false, error: '請先填 API Base 和 Key' };
+      try {
+        const res = await fetch('api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode: 'free', childInput: '只回覆兩個字：你好' })
+        });
+        if (!res.ok) return { ok: false, error: 'HTTP ' + res.status };
+        const d = await res.json();
+        return d.reply ? { ok: true, text: d.reply } : { ok: false, error: d.reason || '沒有回覆' };
+      } catch (e) {
+        return { ok: false, error: (e && e.message) || '連線失敗' };
+      }
+    }
     if (!cfg.key || !cfg.base) return { ok: false, error: '請先填 API Base 和 Key' };
     if (!isOnline()) return { ok: false, error: '目前沒有網路' };
     try {
-      const text = await callDirect(cfg, [{ role: 'user', content: '回覆兩個字：你好' }], { timeoutMs: 12000, maxTokens: 12, temperature: 0 });
+      const text = await callDirect(cfg, [{ role: 'user', content: '只回覆兩個字：你好' }], { timeoutMs: 30000, maxTokens: 256, temperature: 0 });
       return { ok: !!text, text: text, error: text ? '' : '沒有回覆' };
     } catch (e) {
       return { ok: false, error: (e && e.message) || '連線失敗', hint: apiHint(e) };
@@ -671,11 +698,11 @@ window.Engine = (function () {
         const txt = await callDirect(cfg, [
           { role: 'system', content: sys },
           { role: 'user', content: '孩子問：' + question }
-        ], { timeoutMs: 8000, maxTokens: 80, temperature: 0.3 });
+        ], { timeoutMs: 30000, maxTokens: 512, temperature: 0.3 });
         if (txt) return txt;
       }
       if (!staticMode) {
-        const d = await askModel(payload, 6000);
+        const d = await askModel(payload, 30000);
         return String(d.reply || '').trim();
       }
     } catch (e) { }
@@ -729,10 +756,10 @@ window.Engine = (function () {
         const hist = (o.history || []).slice(-6).map(function (h) {
           return { role: h.role === 'assistant' ? 'assistant' : 'user', content: String(h.content || '') };
         });
-        reply = await callDirect(cfg, [{ role: 'system', content: sys }].concat(hist, [{ role: 'user', content: input }]), { timeoutMs: 12000, maxTokens: 120, temperature: 0.4 });
+        reply = await callDirect(cfg, [{ role: 'system', content: sys }].concat(hist, [{ role: 'user', content: input }]), { timeoutMs: 30000, maxTokens: 1024, temperature: 0.4 });
         if (reply) used = 'direct';
       } else if (!staticMode) {
-        const d = await askModel({ mode: 'free', childInput: input, system: o.system || undefined }, 6000);
+        const d = await askModel({ mode: 'free', childInput: input, system: o.system || undefined }, 30000);
         reply = String(d.reply || '').trim();
         if (reply) used = 'model';
       }
@@ -781,9 +808,9 @@ window.Engine = (function () {
         text = await callDirect(cfg, [
           { role: 'system', content: sys },
           { role: 'user', content: prompt }
-        ], { timeoutMs: 15000, maxTokens: 400, temperature: 0.8 });
+        ], { timeoutMs: 45000, maxTokens: 2500, temperature: 0.8 });
       } else if (!staticMode) {
-        const d = await askModel({ mode: 'scene' }, 15000);
+        const d = await askModel({ mode: 'scene' }, 45000);
         text = String(d.reply || '').trim();
       } else {
         return { ok: false, error: 'no-model' };
