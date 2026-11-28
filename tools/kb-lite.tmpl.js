@@ -67,7 +67,12 @@ window.KB = (function () {
         if (simplify(r[2]).toLowerCase().indexOf(qn) >= 0) score += 1.2;
       }
       if (score < MIN) continue;
-      if (strong.length && !strong.some((t) => heads[i].has(t))) continue;
+      if (strong.length) {
+        const matched = strong.filter((t) => heads[i].has(t)).length;
+        const need = strong.length >= 4 ? 2 : 1;
+        if (matched < need) continue;
+        if (strong.length >= 6 && matched / strong.length < 0.3) continue;
+      }
       hits.push({ score, r });
     }
     hits.sort((a, b) => b.score - a.score);
