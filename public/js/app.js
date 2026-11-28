@@ -129,10 +129,12 @@
   let serverOk = false;
   let serverModel = '';
   let serverProvider = '';
+  let serverModelConfigured = false;
   fetch('api/health').then(r => r.json()).then(d => {
     serverOk = true;
     serverModel = (d && d.model) || '';
     serverProvider = (d && d.provider) || '';
+    serverModelConfigured = !!(d && d.modelConfigured);
     if (d && d.modelConfigured && !ruleForced) paintBadge('ready');
     refreshApiStatus();
     loadApiCfg();
@@ -821,7 +823,7 @@
     else if (c.key && c.base) {
       const name = c.provider === 'anthropic' ? 'Claude' : (c.model || '模型');
       text = '已連線：' + name; cls = 'on';
-    } else if (serverOk) {
+    } else if (serverOk && serverModelConfigured) {
       const label = serverProvider === 'huawei-maas' ? '華為雲 MaaS' : '伺服器模型';
       text = '預設：' + label + (serverModel ? '（' + serverModel + '）' : ''); cls = 'on';
     } else { text = '未連線：先用小知識庫；貼上 Key 就能用模型'; cls = 'warn'; }
@@ -839,7 +841,9 @@
     if ($('apiDefaultNote')) {
       const label = serverProvider === 'huawei-maas' ? '華為雲 MaaS' : '伺服器模型';
       $('apiDefaultNote').textContent = serverOk
-        ? '下面留空 = 使用伺服器預設：' + label + (serverModel ? '（' + serverModel + '）' : '')
+        ? (serverModelConfigured
+          ? '下面留空 = 使用伺服器預設：' + label + (serverModel ? '（' + serverModel + '）' : '')
+          : '伺服器尚未配置模型；下面留空會先用內建知識庫')
         : '下面留空 = 使用伺服器預設模型（需部署在伺服器上）';
     }
     if ($('apiPreset')) {
